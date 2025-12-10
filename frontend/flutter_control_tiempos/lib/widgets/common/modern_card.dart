@@ -26,11 +26,13 @@ class ModernCard extends StatelessWidget {
       child: Container(
         padding: padding ?? const EdgeInsets.all(20),
         decoration: BoxDecoration(
-          color: gradient == null ? (color ?? AppColors.cardLight) : null,
+          // CORRECCIÓN 1: Usamos 'background' (blanco) en lugar de 'cardLight'
+          color: gradient == null ? (color ?? AppColors.background) : null,
           gradient: gradient,
           borderRadius: BorderRadius.circular(16),
+          // CORRECCIÓN 2: Usamos 'cardBorder' en lugar de 'border'
           border: showBorder
-              ? Border.all(color: AppColors.border, width: 1)
+              ? Border.all(color: AppColors.cardBorder, width: 1)
               : null,
           boxShadow: [
             BoxShadow(
