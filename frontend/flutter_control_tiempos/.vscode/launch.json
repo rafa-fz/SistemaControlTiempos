@@ -1,0 +1,34 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        
+        {
+            "name": "Flutter Web (LAN - IP Servidor)",
+            "request": "launch",
+            "type": "dart",
+            "flutterMode": "debug",
+            "args": [
+                "-d", "web-server",
+                "--web-hostname", "0.0.0.0",
+                "--web-port", "8590"
+            ]
+        },
+        {
+            "name": "flutter_control_tiempos",
+            "request": "launch",
+            "type": "dart"
+        },
+        {
+            "name": "flutter_control_tiempos (profile mode)",
+            "request": "launch",
+            "type": "dart",
+            "flutterMode": "profile"
+        },
+        {
+            "name": "flutter_control_tiempos (release mode)",
+            "request": "launch",
+            "type": "dart",
+            "flutterMode": "release"
+        }
+    ]
+}
