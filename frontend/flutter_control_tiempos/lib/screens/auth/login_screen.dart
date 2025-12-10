@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_strings.dart';
 import '../../widgets/common/gradient_button.dart';
+import '../../services/auth_service.dart';
+import '../home/home_screen.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -13,32 +16,63 @@ class LoginScreen extends StatefulWidget {
 
 class _LoginScreenState extends State<LoginScreen> {
   final _formKey = GlobalKey<FormState>();
-  final _usernameController = TextEditingController();
+  final _cedulaController = TextEditingController();
   final _passwordController = TextEditingController();
-  bool _isLoading = false;
+  bool _isLoading = false; // Para mostrar un circulito cargando
   bool _obscurePassword = true;
+
+  final AuthService _authService = AuthService();
 
   @override
   void dispose() {
-    _usernameController.dispose();
+    _cedulaController.dispose();
     _passwordController.dispose();
     super.dispose();
   }
 
-  void _handleLogin() {
-    if (_formKey.currentState!.validate()) {
-      setState(() => _isLoading = true);
 
-      // Simulación de login
-      Future.delayed(const Duration(seconds: 2), () {
-        setState(() => _isLoading = false);
-        // Navegar al dashboard
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(const SnackBar(content: Text('¡Login exitoso!')));
-      });
+Future<void> _handleLogin() async {
+  if (_formKey.currentState!.validate()) {
+    setState(() => _isLoading = true); // Activa carga
+
+    try {
+      // 1. Llamar al Backend
+      // Si el login falla, el servicio lanza un 'throw Exception' y salta al catch.
+      // Si llega aquí, es porque fue EXITOSO (Status 200).
+      final response = await _authService.login(
+        _cedulaController.text.trim(),
+        _passwordController.text.trim(),
+      );
+
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Hola ${response.nombre} (${response.cargo})'),
+          backgroundColor: Colors.green,
+        ),
+      );
+      
+      if (response.rol != "operario") { 
+          // Si es Supervisor o Admin
+         Navigator.pushReplacement(
+           context,
+           MaterialPageRoute(builder: (context) => const HomeScreen()),
+         );
+      }
+
+    } catch (e) {
+      // 3. Manejar errores (Credenciales mal, sin internet, etc)
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(e.toString().replaceAll('Exception: ', '')),
+          backgroundColor: Colors.red,
+        ),
+      );
+    } finally {
+      if (mounted) setState(() => _isLoading = false); // Desactiva carga
     }
   }
+}
 
   @override
   Widget build(BuildContext context) {
@@ -134,14 +168,19 @@ class _LoginScreenState extends State<LoginScreen> {
         children: [
           // Campo de usuario
           TextFormField(
-            controller: _usernameController,
+            controller: _cedulaController,
+            keyboardType: TextInputType.number,
+            inputFormatters: [
+              FilteringTextInputFormatter.digitsOnly,
+              LengthLimitingTextInputFormatter(10),
+            ],
             decoration: InputDecoration(
               labelText: AppStrings.username,
               prefixIcon: const Icon(Icons.person_outline),
             ),
             validator: (value) {
               if (value == null || value.isEmpty) {
-                return 'Por favor ingresa tu usuario';
+                return 'Por favor ingresa tu cédula';
               }
               return null;
             },
@@ -179,18 +218,6 @@ class _LoginScreenState extends State<LoginScreen> {
   Widget _buildFooter() {
     return Column(
       children: [
-        TextButton(
-          onPressed: () {
-            // Recuperar contraseña
-          },
-          child: Text(
-            '¿Olvidaste tu contraseña?',
-            style: GoogleFonts.inter(
-              color: AppColors.primary,
-              fontWeight: FontWeight.w500,
-            ),
-          ),
-        ),
         const SizedBox(height: 32),
         Text(
           '© 2025 FARBIOPHARMA S.A.',
