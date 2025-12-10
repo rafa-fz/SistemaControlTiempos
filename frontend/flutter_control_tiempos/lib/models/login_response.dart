@@ -1,26 +1,28 @@
-import 'empleado.dart';
-
 class LoginResponse {
-  final bool exito;
   final String mensaje;
-  final String? token;
-  final Empleado? empleado;
+  final String cedula;
+  final String nombre;
+  final String cargo;
+  final String area;
+  final String rol;
 
   LoginResponse({
-    required this.exito,
     required this.mensaje,
-    this.token,
-    this.empleado,
+    required this.cedula,
+    required this.nombre,
+    required this.cargo,
+    required this.area,
+    required this.rol,
   });
 
   factory LoginResponse.fromJson(Map<String, dynamic> json) {
     return LoginResponse(
-      exito: json['exito'] as bool,
-      mensaje: json['mensaje'] as String,
-      token: json['token'] as String?,
-      empleado: json['empleado'] != null
-          ? Empleado.fromJson(json['empleado'] as Map<String, dynamic>)
-          : null,
+      mensaje: json['mensaje'] ?? '',
+      cedula: json['cedula'] ?? '',
+      nombre: json['nombre'] ?? '',
+      cargo: json['cargo'] ?? '',
+      area: json['area'] ?? '',
+      rol: json['rol'] ?? '',
     );
   }
 }
