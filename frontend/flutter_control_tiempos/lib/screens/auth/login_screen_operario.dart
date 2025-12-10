@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../core/constants/app_colors.dart';
 import '../../services/auth_service.dart';
+import '../home/home_screen.dart';
 import '../operario/Operario_screen.dart';
 
 class LoginScreen extends StatefulWidget {
@@ -22,7 +23,9 @@ class _LoginScreenState extends State<LoginScreen> {
     super.dispose();
   }
 
-  // --- LÓGICA DEL TECLADO ---
+  // ==========================================
+  // LÓGICA DEL TECLADO Y LOGIN
+  // ==========================================
 
   void _onKeyPress(String value) {
     if (_cedulaController.text.length < 10) {
@@ -73,6 +76,11 @@ class _LoginScreenState extends State<LoginScreen> {
              cargoOperario: response.cargo,
            )),
          );
+      } else {
+         Navigator.pushReplacement(
+           context,
+           MaterialPageRoute(builder: (context) => const HomeScreen()),
+         );
       }
 
     } catch (e) {
@@ -87,50 +95,120 @@ class _LoginScreenState extends State<LoginScreen> {
     }
   }
 
+  // ==========================================
+  // CONSTRUCCIÓN DE LA UI
+  // ==========================================
+
   @override
   Widget build(BuildContext context) {
     final size = MediaQuery.of(context).size;
-    final isWebOrTablet = size.width > 600;
+    final bool isLandscape = size.width > size.height; 
 
     return Scaffold(
       backgroundColor: AppColors.backgroundLight,
       body: SafeArea(
         child: Center(
-          child: SingleChildScrollView(
-            child: ConstrainedBox(
-              constraints: BoxConstraints(
-                maxWidth: isWebOrTablet ? 500 : 350,
-              ),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  _buildHeader(),
-                  const SizedBox(height: 30),
-                  _buildDisplayField(),
-                  const SizedBox(height: 20),
-                  _buildKeypadLayout(),
-                  const SizedBox(height: 20),
-                  _buildFooter(),
-                ],
-              ),
-            ),
+          child: Container(
+            constraints: const BoxConstraints(maxWidth: 1400), 
+            padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 24), // Un poco más de margen a los lados
+            child: isLandscape 
+                ? _buildLandscapeLayout() 
+                : _buildPortraitLayout(),
           ),
         ),
       ),
     );
   }
 
-  Widget _buildHeader() {
+  // --- DISEÑO VERTICAL (Celular) ---
+  Widget _buildPortraitLayout() {
+    return SingleChildScrollView(
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          _buildHeader(),
+          const SizedBox(height: 30),
+          _buildDisplayField(),
+          const SizedBox(height: 20),
+          _buildKeypadLayout(height: 380),
+          const SizedBox(height: 20),
+          _buildFooter(),
+        ],
+      ),
+    );
+  }
+
+  // --- DISEÑO HORIZONTAL (Tablet) ---
+  Widget _buildLandscapeLayout() {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.center, // Centrado Vertical General
+      children: [
+        // COLUMNA IZQUIERDA: Info + Pantalla de números
+        Expanded(
+          flex: 4, 
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center, // ¡AQUÍ ESTÁ EL CAMBIO! Centrado vertical en el panel
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _buildHeader(isCompact: true),
+              const SizedBox(height: 40), // Espacio fijo en lugar de Spacer
+              
+              const Text(
+                "Ingrese su Cédula:",
+                textAlign: TextAlign.center, // Texto centrado
+                style: TextStyle(fontSize: 18, color: Colors.grey),
+              ),
+              const SizedBox(height: 15),
+              
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 20.0), // Margen para que no toque bordes
+                child: _buildDisplayField(),
+              ),
+              
+              const SizedBox(height: 40), // Espacio fijo inferior
+              _buildFooter(),
+            ],
+          ),
+        ),
+        
+        const SizedBox(width: 40), 
+
+        // COLUMNA DERECHA: Teclado Numérico Gigante
+        Expanded(
+          flex: 5,
+          child: Container(
+            padding: const EdgeInsets.all(20),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(24),
+              boxShadow: [
+                BoxShadow(color: Colors.black.withOpacity(0.05), blurRadius: 20, offset: const Offset(0, 5))
+              ]
+            ),
+            child: _buildKeypadLayout(height: double.infinity), 
+          ),
+        ),
+      ],
+    );
+  }
+
+  // ==========================================
+  // WIDGETS REUTILIZABLES
+  // ==========================================
+
+  Widget _buildHeader({bool isCompact = false}) {
     return Column(
       children: [
-        const Icon(Icons.touch_app_rounded, size: 60, color: AppColors.primary),
-        const SizedBox(height: 10),
+        Icon(Icons.touch_app_rounded, size: isCompact ? 60 : 80, color: AppColors.primary),
+        const SizedBox(height: 15),
         Text(
           "INGRESO DE PERSONAL",
-          style: GoogleFonts.inter(fontSize: 20, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
+          style: GoogleFonts.inter(fontSize: isCompact ? 24 : 24, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
+          textAlign: TextAlign.center,
         ),
+        if (!isCompact)
         Text(
-          "Digite su número de cédula",
+          "Ingrese su Cédula:",
           style: GoogleFonts.inter(fontSize: 14, color: AppColors.textSecondary),
         ),
       ],
@@ -139,37 +217,38 @@ class _LoginScreenState extends State<LoginScreen> {
 
   Widget _buildDisplayField() {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 15),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.grey.shade300),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.primary.withOpacity(0.5), width: 3),
         boxShadow: [
-          BoxShadow(color: Colors.black.withOpacity(0.05), blurRadius: 10, offset: const Offset(0,4))
+          BoxShadow(color: AppColors.primaryDark.withOpacity(0.1), blurRadius: 10, offset: const Offset(0,5))
         ],
       ),
       child: TextField(
         controller: _cedulaController,
         readOnly: true, 
         textAlign: TextAlign.center,
-        style: GoogleFonts.inter(fontSize: 32, fontWeight: FontWeight.bold, letterSpacing: 2),
+        style: GoogleFonts.inter(fontSize: 40, fontWeight: FontWeight.bold, letterSpacing: 4, color: AppColors.textPrimary),
         decoration: const InputDecoration(
           border: InputBorder.none,
           hintText: '----------',
-          hintStyle: TextStyle(color: Colors.black12, letterSpacing: 2),
+          hintStyle: TextStyle(color: AppColors.primary, letterSpacing: 8),
+          contentPadding: EdgeInsets.zero,
+          isDense: true,
         ),
       ),
     );
   }
 
-  // --- TECLADO MEJORADO CON EFECTO DE PRESIÓN ---
-  Widget _buildKeypadLayout() {
+  Widget _buildKeypadLayout({required double height}) {
     return SizedBox(
-      height: 380, // Un poco más alto para comodidad
+      height: height == double.infinity ? null : height, 
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // LADO IZQUIERDO: Números
+          // Números
           Expanded(
             flex: 3,
             child: Column(
@@ -177,15 +256,14 @@ class _LoginScreenState extends State<LoginScreen> {
                 _buildNumberRow(['1', '2', '3']),
                 _buildNumberRow(['4', '5', '6']),
                 _buildNumberRow(['7', '8', '9']),
-                // CAMBIO AQUÍ: Reemplacé '.' por '' (vacío)
-                _buildNumberRow(['', '0', 'CLR']), 
+                _buildNumberRow(['0', 'BORRAR']), 
               ],
             ),
           ),
           
-          const SizedBox(width: 12),
+          const SizedBox(width: 20),
 
-          // LADO DERECHO: Acciones
+          // Botones de Acción (Borrar / Entrar)
           Expanded(
             flex: 1,
             child: Column(
@@ -194,20 +272,20 @@ class _LoginScreenState extends State<LoginScreen> {
                   flex: 1,
                   child: _buildActionButton(
                     icon: Icons.backspace_outlined,
-                    color: Colors.red.shade50,
+                    color: Colors.red.shade50, // Backspace Claro
                     iconColor: Colors.red,
-                    splashColor: Colors.red.withOpacity(0.2), // Color del efecto al presionar
+                    splashColor: Colors.red.withOpacity(0.2),
                     onTap: _onBackspace,
                   ),
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: 20),
                 Expanded(
                   flex: 2, 
                   child: _buildActionButton(
-                    label: "ENTRAR",
+                    label: "ENTRAR", 
                     color: Colors.blue.shade600,
                     textColor: Colors.white,
-                    splashColor: Colors.white.withOpacity(0.3), // Color del efecto
+                    splashColor: Colors.white.withOpacity(0.3),
                     isLoading: _isLoading,
                     onTap: _handleLogin, 
                   ),
@@ -220,48 +298,42 @@ class _LoginScreenState extends State<LoginScreen> {
     );
   }
 
-  // Fila de números corregida
   Widget _buildNumberRow(List<String> keys) {
     return Expanded(
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: keys.map((key) {
-          
-          // Si la tecla es vacía, devolvemos un espacio transparente y no cliqueable
-          if (key.isEmpty) {
-            return const Expanded(child: SizedBox());
-          }
+          if (key.isEmpty) return const Expanded(child: SizedBox()); 
+
+          // Lógica de color para BORRAR
+          final bool isBorrar = key == 'BORRAR';
+          final Color bgColor = isBorrar ? Colors.red.shade50 : Colors.grey.shade50; // BORRAR más oscuro que shade50
+          final Color txtColor = isBorrar ? Colors.red : Colors.black87;
 
           return Expanded(
             child: Padding(
-              padding: const EdgeInsets.all(6.0), // Espacio entre botones
-              // USAMOS MATERIAL PARA QUE EL INKWELL SE VEA BIEN
+              padding: const EdgeInsets.all(6.0),
               child: Material(
-                color: Colors.white,
+                color: bgColor, 
                 borderRadius: BorderRadius.circular(12),
-                elevation: 2, // Sombra suave
-                shadowColor: Colors.black12,
+                elevation: 1,
                 child: InkWell(
                   onTap: () {
-                    if (key == 'CLR') {
+                    if (isBorrar) {
                       _onClear();
                     } else {
                       _onKeyPress(key);
                     }
                   },
                   borderRadius: BorderRadius.circular(12),
-                  // Colores del efecto al presionar (Sombreado)
-                  splashColor: Colors.blue.withOpacity(0.2), 
-                  highlightColor: Colors.blue.withOpacity(0.1),
-                  
-                  child: Container(
-                    alignment: Alignment.center,
+                  splashColor: isBorrar ? Colors.red.withOpacity(0.3) : AppColors.primary.withOpacity(0.2), 
+                  child: Center(
                     child: Text(
                       key,
                       style: GoogleFonts.inter(
-                        fontSize: 26, 
+                        fontSize: isBorrar ? 20 : 28, // Texto un poco más chico si es BORRAR para que quepa bien
                         fontWeight: FontWeight.w600,
-                        color: key == 'CLR' ? Colors.red : Colors.black87
+                        color: txtColor,
                       ),
                     ),
                   ),
@@ -274,7 +346,6 @@ class _LoginScreenState extends State<LoginScreen> {
     );
   }
 
-  // Botón de acción con efecto corregido
   Widget _buildActionButton({
     IconData? icon, 
     String? label, 
@@ -292,17 +363,17 @@ class _LoginScreenState extends State<LoginScreen> {
       child: InkWell(
         onTap: isLoading ? null : onTap,
         borderRadius: BorderRadius.circular(12),
-        splashColor: splashColor ?? Colors.black12,
+        splashColor: splashColor,
         child: Container(
           alignment: Alignment.center,
           child: isLoading 
             ? const CircularProgressIndicator(color: Colors.white)
             : (icon != null 
-                ? Icon(icon, color: iconColor, size: 30)
+                ? Icon(icon, color: iconColor, size: 32)
                 : Text(
                     label ?? "", 
                     style: GoogleFonts.inter(
-                      fontSize: 18, 
+                      fontSize: 24, 
                       fontWeight: FontWeight.bold, 
                       color: textColor
                     )
@@ -316,7 +387,8 @@ class _LoginScreenState extends State<LoginScreen> {
   Widget _buildFooter() {
     return Text(
       '© 2025 FARBIOPHARMA S.A.',
-      style: GoogleFonts.inter(fontSize: 12, color: AppColors.textSecondary),
+      style: GoogleFonts.inter(fontSize: 12, color: Colors.grey),
+      textAlign: TextAlign.center,
     );
   }
 }
