@@ -8,7 +8,9 @@ class AppTheme {
       useMaterial3: true,
       brightness: Brightness.light,
       primaryColor: AppColors.primary,
-      scaffoldBackgroundColor: AppColors.backgroundLight,
+      
+      // Fondo general de la app (Gris muy suave)
+      scaffoldBackgroundColor: AppColors.surface, 
       
       // Colores del esquema (Material 3)
       colorScheme: ColorScheme.fromSeed(
@@ -17,11 +19,11 @@ class AppTheme {
         primary: AppColors.primary,
         secondary: AppColors.secondary,
         error: AppColors.error,
-        surface: AppColors.surfaceLight,
-        // Ya no se usa 'background', todo es 'surface' ahora
+        surface: AppColors.surface, // Antes surfaceLight
+        onSurface: AppColors.textPrimary,
       ),
       
-      // Tipografía con Google Fonts (estilo moderno)
+      // Tipografía con Google Fonts (Inter)
       textTheme: GoogleFonts.interTextTheme().copyWith(
         displayLarge: GoogleFonts.inter(
           fontSize: 32,
@@ -58,9 +60,9 @@ class AppTheme {
         ),
       ),
       
-      // AppBar moderno (flat, sin sombra excesiva)
+      // AppBar moderno
       appBarTheme: AppBarTheme(
-        backgroundColor: AppColors.surfaceLight,
+        backgroundColor: AppColors.background, // Blanco puro
         foregroundColor: AppColors.textPrimary,
         elevation: 0,
         centerTitle: false,
@@ -69,16 +71,18 @@ class AppTheme {
           fontWeight: FontWeight.w600,
           color: AppColors.textPrimary,
         ),
+        iconTheme: const IconThemeData(color: AppColors.textSecondary),
       ),
       
-      // Cards con sombras sutiles
+      // Cards con estilo Shadcn
       cardTheme: CardThemeData(
-        color: AppColors.cardLight,
+        color: AppColors.background, // Blanco (antes cardLight)
         elevation: 0,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(16),
-          side: BorderSide(color: AppColors.border, width: 1),
+          side: const BorderSide(color: AppColors.cardBorder, width: 1), // Antes border
         ),
+        margin: EdgeInsets.zero,
       ),
       
       // Botones modernos
@@ -112,25 +116,32 @@ class AppTheme {
       // Input fields modernos
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: AppColors.surfaceLight,
+        fillColor: AppColors.background, // Blanco para inputs
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: AppColors.border),
+          borderSide: const BorderSide(color: AppColors.cardBorder), // Antes border
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: AppColors.border),
+          borderSide: const BorderSide(color: AppColors.cardBorder), // Antes border
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: AppColors.primary, width: 2),
+          borderSide: const BorderSide(color: AppColors.primary, width: 2),
         ),
         errorBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: AppColors.error),
+          borderSide: const BorderSide(color: AppColors.error),
         ),
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
         labelStyle: GoogleFonts.inter(color: AppColors.textSecondary),
+        hintStyle: GoogleFonts.inter(color: AppColors.textLight),
+      ),
+      
+      // Iconos
+      iconTheme: const IconThemeData(
+        color: AppColors.textSecondary,
+        size: 24,
       ),
     );
   }
