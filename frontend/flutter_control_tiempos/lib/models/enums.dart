@@ -1,22 +1,24 @@
+
 /// Áreas de producción de FARBIOPHARMA
 enum AreaProduccion {
   veterinaria('Veterinaria'),
   humana('Humana'),
-  biologicos('Biologicos');
+  biologicos('Biologicos'),
+  carmen('PLANTA EL CARMEN');
 
   final String valor;
   const AreaProduccion(this.valor);
 
   static AreaProduccion fromString(String str) {
     switch (str.toLowerCase()) {
-      case 'veterinaria':
+      case 'PRODUCCIÓN VETERINARIA':
         return AreaProduccion.veterinaria;
-      case 'humana':
+      case 'PRODUCCIÓN HUMANA':
         return AreaProduccion.humana;
-      case 'biologicos':
+      case 'PRODUCCIÓN BIOLÓGICOS':
         return AreaProduccion.biologicos;
       default:
-        return AreaProduccion.humana;
+        return AreaProduccion.carmen;
     }
   }
 
@@ -28,26 +30,28 @@ enum AreaProduccion {
         return 'Humana';
       case AreaProduccion.biologicos:
         return 'Biológicos';
+      case AreaProduccion.carmen:
+        return 'PLANTA EL CARMEN';
     }
   }
 }
 
 /// Roles de empleado en el sistema
 enum RolEmpleado {
-  administrador('administrador'),
-  supervisor('supervisor'),
-  operario('operario');
+  administrador(1),
+  supervisor(2),
+  operario(3);
 
-  final String valor;
+  final int valor;
   const RolEmpleado(this.valor);
 
-  static RolEmpleado fromString(String str) {
-    switch (str.toLowerCase()) {
-      case 'administrador':
+  static RolEmpleado fromString(int rol) {
+    switch (rol) {
+      case 1:
         return RolEmpleado.administrador;
-      case 'supervisor':
+      case 2:
         return RolEmpleado.supervisor;
-      case 'operario':
+      case 3:
         return RolEmpleado.operario;
       default:
         return RolEmpleado.operario;
