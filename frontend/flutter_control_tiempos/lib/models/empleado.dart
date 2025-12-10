@@ -3,12 +3,12 @@ import 'enums.dart';
 class Empleado {
   final String cedula;
   final String nombreCompleto;
-  final AreaProduccion area;
   final String? cargo;
-  final List<RolEmpleado> roles;
+  final AreaProduccion area;
   final bool activo;
-  final DateTime? ultimoAcceso;
-  final DateTime creado;
+  
+  final List<RolEmpleado> roles;
+  
 
   Empleado({
     required this.cedula,
@@ -17,8 +17,6 @@ class Empleado {
     this.cargo,
     this.roles = const [],
     this.activo = true,
-    this.ultimoAcceso,
-    required this.creado,
   });
 
   /// Crear desde JSON (respuesta del API)
@@ -30,14 +28,10 @@ class Empleado {
       cargo: json['cargo'] as String?,
       roles:
           (json['roles'] as List<dynamic>?)
-              ?.map((r) => RolEmpleado.fromString(r as String))
+              ?.map((r) => RolEmpleado.fromString(r as int))
               .toList() ??
           [],
       activo: json['activo'] as bool? ?? true,
-      ultimoAcceso: json['ultimo_acceso'] != null
-          ? DateTime.parse(json['ultimo_acceso'] as String)
-          : null,
-      creado: DateTime.parse(json['creado'] as String),
     );
   }
 
@@ -50,8 +44,6 @@ class Empleado {
       'cargo': cargo,
       'roles': roles.map((r) => r.valor).toList(),
       'activo': activo,
-      'ultimo_acceso': ultimoAcceso?.toIso8601String(),
-      'creado': creado.toIso8601String(),
     };
   }
 
@@ -84,8 +76,6 @@ class Empleado {
       cargo: cargo ?? this.cargo,
       roles: roles ?? this.roles,
       activo: activo ?? this.activo,
-      ultimoAcceso: ultimoAcceso ?? this.ultimoAcceso,
-      creado: creado ?? this.creado,
     );
   }
 }
