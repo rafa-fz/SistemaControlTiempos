@@ -3,22 +3,22 @@ import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_strings.dart';
-import '../../widgets/common/gradient_button.dart';
+import '../../widgets/common/gradient_button.dart'; // Asegúrate de tener este widget o usa ElevatedButton
 import '../../services/auth_service.dart';
 import '../home/home_screen.dart';
 
-class LoginScreen extends StatefulWidget {
-  const LoginScreen({super.key});
+class LoginScreenSupervisor extends StatefulWidget { // <--- NOMBRE CAMBIADO
+  const LoginScreenSupervisor({super.key});
 
   @override
-  State<LoginScreen> createState() => _LoginScreenState();
+  State<LoginScreenSupervisor> createState() => _LoginScreenSupervisorState();
 }
 
-class _LoginScreenState extends State<LoginScreen> {
+class _LoginScreenSupervisorState extends State<LoginScreenSupervisor> {
   final _formKey = GlobalKey<FormState>();
   final _cedulaController = TextEditingController();
   final _passwordController = TextEditingController();
-  bool _isLoading = false; // Para mostrar un circulito cargando
+  bool _isLoading = false;
   bool _obscurePassword = true;
 
   final AuthService _authService = AuthService();
@@ -30,203 +30,126 @@ class _LoginScreenState extends State<LoginScreen> {
     super.dispose();
   }
 
+  Future<void> _handleLogin() async {
+    if (_formKey.currentState!.validate()) {
+      setState(() => _isLoading = true);
 
-Future<void> _handleLogin() async {
-  if (_formKey.currentState!.validate()) {
-    setState(() => _isLoading = true); // Activa carga
+      try {
+        // AQUÍ SI ENVIAMOS CONTRASEÑA
+        final response = await _authService.login(
+          _cedulaController.text.trim(),
+          _passwordController.text.trim(),
+        );
 
-    try {
-      // 1. Llamar al Backend
-      // Si el login falla, el servicio lanza un 'throw Exception' y salta al catch.
-      // Si llega aquí, es porque fue EXITOSO (Status 200).
-      final response = await _authService.login(
-        _cedulaController.text.trim(),
-        _passwordController.text.trim(),
-      );
-
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
+        if (!mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text('Hola ${response.nombre} (${response.cargo})'),
           backgroundColor: Colors.green,
         ),
       );
-      
-      if (response.rol != "operario") { 
-          // Si es Supervisor o Admin
-         Navigator.pushReplacement(
-           context,
-           MaterialPageRoute(builder: (context) => const HomeScreen()),
-         );
-      }
+        
+        // El supervisor siempre va al Home administrativo
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(builder: (context) => const HomeScreen()),
+        );
 
-    } catch (e) {
-      // 3. Manejar errores (Credenciales mal, sin internet, etc)
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(e.toString().replaceAll('Exception: ', '')),
-          backgroundColor: Colors.red,
-        ),
-      );
-    } finally {
-      if (mounted) setState(() => _isLoading = false); // Desactiva carga
+      } catch (e) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(e.toString().replaceAll('Exception: ', '')), backgroundColor: Colors.red),
+        );
+      } finally {
+        if (mounted) setState(() => _isLoading = false);
+      }
     }
   }
-}
 
   @override
   Widget build(BuildContext context) {
-    final size = MediaQuery.of(context).size;
-    final isWeb = size.width > 600;
-
     return Scaffold(
-      backgroundColor: AppColors.backgroundLight,
-      body: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(24),
-            child: ConstrainedBox(
-              constraints: BoxConstraints(
-                maxWidth: isWeb ? 440 : double.infinity,
-              ),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  // Logo y título
-                  _buildHeader(),
-                  const SizedBox(height: 48),
-
-                  // Formulario
-                  _buildForm(),
-                  const SizedBox(height: 24),
-
-                  // Botón de login
-                  GradientButton(
-                    text: AppStrings.login,
-                    onPressed: _handleLogin,
-                    isLoading: _isLoading,
-                    icon: Icons.login,
-                  ),
-
-                  const SizedBox(height: 16),
-
-                  // Opciones adicionales
-                  _buildFooter(),
-                ],
-              ),
-            ),
-          ),
+      backgroundColor: Colors.white,
+      appBar: AppBar(
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back_ios, color: AppColors.primary),
+          onPressed: () => Navigator.pop(context), // Regresar al Kiosco
         ),
       ),
-    );
-  }
+      body: Center(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(24),
+          child: Container(
+            constraints: const BoxConstraints(maxWidth: 400),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const Icon(Icons.security, size: 60, color: AppColors.primary),
+                const SizedBox(height: 20),
+                Text(
+                  "Acceso Supervisor",
+                  textAlign: TextAlign.center,
+                  style: GoogleFonts.inter(fontSize: 24, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
+                ),
+                const SizedBox(height: 40),
 
-  Widget _buildHeader() {
-    return Column(
-      children: [
-        Container(
-          padding: const EdgeInsets.all(20),
-          decoration: BoxDecoration(
-            gradient: AppColors.primaryGradient,
-            shape: BoxShape.circle,
-            boxShadow: [
-              BoxShadow(
-                color: AppColors.primary.withOpacity(0.3),
-                blurRadius: 20,
-                offset: const Offset(0, 10),
-              ),
-            ],
-          ),
-          child: const Icon(Icons.access_time, size: 50, color: Colors.white),
-        ),
-        const SizedBox(height: 24),
-        Text(
-          AppStrings.appName,
-          style: GoogleFonts.inter(
-            fontSize: 32,
-            fontWeight: FontWeight.bold,
-            color: AppColors.textPrimary,
-          ),
-        ),
-        const SizedBox(height: 8),
-        Text(
-          AppStrings.appSubtitle,
-          style: GoogleFonts.inter(
-            fontSize: 16,
-            color: AppColors.textSecondary,
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildForm() {
-    return Form(
-      key: _formKey,
-      child: Column(
-        children: [
-          // Campo de usuario
-          TextFormField(
-            controller: _cedulaController,
-            keyboardType: TextInputType.number,
-            inputFormatters: [
+                Form(
+                  key: _formKey,
+                  child: Column(
+                    children: [
+                      TextFormField(
+                        controller: _cedulaController,
+                        keyboardType: TextInputType.number,
+                        inputFormatters: [
               FilteringTextInputFormatter.digitsOnly,
               LengthLimitingTextInputFormatter(10),
             ],
-            decoration: InputDecoration(
-              labelText: AppStrings.username,
-              prefixIcon: const Icon(Icons.person_outline),
-            ),
-            validator: (value) {
-              if (value == null || value.isEmpty) {
-                return 'Por favor ingresa tu cédula';
-              }
-              return null;
-            },
-          ),
-          const SizedBox(height: 16),
-
-          // Campo de contraseña
-          TextFormField(
-            controller: _passwordController,
-            obscureText: _obscurePassword,
-            decoration: InputDecoration(
-              labelText: AppStrings.password,
-              prefixIcon: const Icon(Icons.lock_outline),
-              suffixIcon: IconButton(
-                icon: Icon(
-                  _obscurePassword ? Icons.visibility_off : Icons.visibility,
+                        decoration: const InputDecoration(
+                          labelText: AppStrings.username,
+                          prefixIcon: Icon(Icons.person_outline),
+                          border: OutlineInputBorder(),
+                        ),
+                        validator: (v) => v!.isEmpty ? 'Por favor ingresa tu cédula' : null,
+                      ),
+                      const SizedBox(height: 20),
+                      TextFormField(
+                        controller: _passwordController,
+                        obscureText: _obscurePassword,
+                        decoration: InputDecoration(
+                          labelText: AppStrings.password,
+                          prefixIcon: const Icon(Icons.lock_outline),
+                          border: const OutlineInputBorder(),
+                          suffixIcon: IconButton(
+                            icon: Icon(_obscurePassword ? Icons.visibility_off : Icons.visibility),
+                            onPressed: () => setState(() => _obscurePassword = !_obscurePassword),
+                          ),
+                        ),
+                        validator: (v) => v!.isEmpty ? 'Por favor ingresa tu contraseña' : null,
+                      ),
+                    ],
+                  ),
                 ),
-                onPressed: () {
-                  setState(() => _obscurePassword = !_obscurePassword);
-                },
-              ),
+                const SizedBox(height: 30),
+                
+                // Botón de Login (Usando tu GradientButton o uno estándar)
+                ElevatedButton(
+                  onPressed: _isLoading ? null : _handleLogin,
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.primary,
+                    padding: const EdgeInsets.symmetric(vertical: 15),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10))
+                  ),
+                  child: _isLoading 
+                    ? const SizedBox(height: 20, width: 20, child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2))
+                    : const Text("INGRESAR", style: TextStyle(fontSize: 16, color: Colors.white)),
+                ),
+              ],
             ),
-            validator: (value) {
-              if (value == null || value.isEmpty) {
-                return 'Por favor ingresa tu contraseña';
-              }
-              return null;
-            },
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildFooter() {
-    return Column(
-      children: [
-        const SizedBox(height: 32),
-        Text(
-          '© 2025 FARBIOPHARMA S.A.',
-          style: GoogleFonts.inter(
-            fontSize: 12,
-            color: AppColors.textSecondary,
           ),
         ),
-      ],
+      ),
     );
   }
 }
