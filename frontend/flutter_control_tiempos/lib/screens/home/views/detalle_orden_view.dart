@@ -496,123 +496,124 @@ void _mostrarModalAsignacion() {
     );
   }
 
-  // Función auxiliar para colores de estado
-  Color _getColorEstado(String? estado) {
-    switch (estado) {
-      case "EN PROCESO":
-        return AppColors.success;
-      case "PAUSADA":
-        return AppColors.warning;
-      case "COMPLETADA":
-        return Colors.grey;
-      default:
-        return AppColors.farbioBlue; // Pendiente
-    }
-  }
+  // // Función auxiliar para colores de estado
+  // Color _getColorEstado(String? estado) {
+  //   switch (estado) {
+  //     case "EN PROCESO":
+  //       return AppColors.success;
+  //     case "PAUSADA":
+  //       return AppColors.warning;
+  //     case "COMPLETADA":
+  //       return Colors.grey;
+  //     default:
+  //       return AppColors.farbioBlue; // Pendiente
+  //   }
+  // }
 
-  Widget _buildTabEquipo() {
-    // Listener para redibujar si cambia algo
-    _tabController.addListener(() {
-      if (_tabController.indexIsChanging) setState(() {});
-    });
+  // Widget _buildTabEquipo() {
+  //   // Listener para redibujar si cambia algo
+  //   _tabController.addListener(() {
+  //     if (_tabController.indexIsChanging) setState(() {});
+  //   });
 
-    if (_equipoAsignado.isEmpty) {
-      return Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(
-              Icons.group_off_outlined,
-              size: 64,
-              color: AppColors.textLight.withOpacity(0.5),
-            ),
-            const SizedBox(height: 16),
-            Text(
-              "No hay personal asignado",
-              style: GoogleFonts.inter(
-                fontSize: 16,
-                color: AppColors.textSecondary,
-              ),
-            ),
-          ],
-        ),
-      );
-    }
+  //   if (_equipoAsignado.isEmpty) {
+  //     return Center(
+  //       child: Column(
+  //         mainAxisAlignment: MainAxisAlignment.center,
+  //         children: [
+  //           Icon(
+  //             Icons.group_off_outlined,
+  //             size: 64,
+  //             color: AppColors.textLight.withOpacity(0.5),
+  //           ),
+  //           const SizedBox(height: 16),
+  //           Text(
+  //             "No hay personal asignado",
+  //             style: GoogleFonts.inter(
+  //               fontSize: 16,
+  //               color: AppColors.textSecondary,
+  //             ),
+  //           ),
+  //         ],
+  //       ),
+  //     );
+  //   }
 
-    return ListView.builder(
-      padding: const EdgeInsets.all(16),
-      itemCount: _equipoAsignado.length,
-      itemBuilder: (ctx, i) {
-        final op = _equipoAsignado[i];
+  //   return ListView.builder(
+  //     padding: const EdgeInsets.all(16),
+  //     itemCount: _equipoAsignado.length,
+  //     itemBuilder: (ctx, i) {
+  //       final op = _equipoAsignado[i];
 
-        // Parsear fecha
-        String fechaStr = "";
-        if (op['horaInicio'] != null) {
-          DateTime f = DateTime.parse(op['horaInicio']);
-          fechaStr = DateFormat('dd/MM').format(f);
-        }
+  //       // Parsear fecha
+  //       String fechaStr = "";
+  //       if (op['horaInicio'] != null) {
+  //         DateTime f = DateTime.parse(op['horaInicio']);
+  //         fechaStr = DateFormat('dd/MM').format(f);
+  //       }
 
-        // Estado (Asumimos que el backend manda 'estadoAsignacion', si no, por defecto 'PENDIENTE')
-        String estado = op['estadoAsignacion'] ?? "PENDIENTE";
+  //       // Estado (Asumimos que el backend manda 'estadoAsignacion', si no, por defecto 'PENDIENTE')
+  //       String estado = op['estadoAsignacion'] ?? "PENDIENTE";
 
-        return Card(
-          elevation: 0,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-            side: const BorderSide(color: AppColors.cardBorder),
-          ),
-          margin: const EdgeInsets.only(bottom: 12),
-          child: ListTile(
-            contentPadding: const EdgeInsets.symmetric(
-              horizontal: 16,
-              vertical: 8,
-            ),
-            leading: CircleAvatar(
-              backgroundColor: AppColors.farbioBlue.withOpacity(0.1),
-              child: Text(
-                op['nombre'].toString().substring(0, 1),
-                style: const TextStyle(
-                  color: AppColors.farbioBlue,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-            ),
-            title: Text(
-              op['nombre'],
-              style: GoogleFonts.inter(fontWeight: FontWeight.bold),
-            ),
+  //       return Card(
+  //         elevation: 0,
+  //         shape: RoundedRectangleBorder(
+  //           borderRadius: BorderRadius.circular(12),
+  //           side: const BorderSide(color: AppColors.cardBorder),
+  //         ),
+  //         margin: const EdgeInsets.only(bottom: 12),
+  //         child: ListTile(
+  //           contentPadding: const EdgeInsets.symmetric(
+  //             horizontal: 16,
+  //             vertical: 8,
+  //           ),
+  //           leading: CircleAvatar(
+  //             backgroundColor: AppColors.farbioBlue.withOpacity(0.1),
+  //             child: Text(
+  //               op['nombre'].toString().substring(0, 1),
+  //               style: const TextStyle(
+  //                 color: AppColors.farbioBlue,
+  //                 fontWeight: FontWeight.bold,
+  //               ),
+  //             ),
+  //           ),
+  //           title: Text(
+  //             op['nombre'],
+  //             style: GoogleFonts.inter(fontWeight: FontWeight.bold),
+  //           ),
 
-            subtitle: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const SizedBox(height: 4),
-                Text(
-                  "Tarea: ${op['actividad'] ?? 'General'}",
-                  style: const TextStyle(fontWeight: FontWeight.w500),
-                ),
-                Text(
-                  "Fecha: $fechaStr",
-                  style: TextStyle(fontSize: 12, color: AppColors.textLight),
-                ),
-              ],
-            ),
+  //           subtitle: Column(
+  //             crossAxisAlignment: CrossAxisAlignment.start,
+  //             children: [
+  //               const SizedBox(height: 4),
+  //               Text(
+  //                 "Tarea: ${op['actividad'] ?? 'General'}",
+  //                 style: const TextStyle(fontWeight: FontWeight.w500),
+  //               ),
+  //               Text(
+  //                 "Fecha: $fechaStr",
+  //                 style: TextStyle(fontSize: 12, color: AppColors.textLight),
+  //               ),
+  //             ],
+  //           ),
 
-            // AQUÍ ESTÁ EL CAMBIO: Chip de Estado Dinámico
-            trailing: Chip(
-              label: Text(
-                estado,
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 10,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-              backgroundColor: _getColorEstado(estado),
-              padding: EdgeInsets.zero,
-            ),
-          ),
-        );
-      },
-    );
-  }
+  //           // AQUÍ ESTÁ EL CAMBIO: Chip de Estado Dinámico
+  //           trailing: Chip(
+  //             label: Text(
+  //               estado,
+  //               style: const TextStyle(
+  //                 color: Colors.white,
+  //                 fontSize: 10,
+  //                 fontWeight: FontWeight.bold,
+  //               ),
+  //             ),
+  //             backgroundColor: _getColorEstado(estado),
+  //             padding: EdgeInsets.zero,
+  //           ),
+  //         ),
+  //       );
+  //     },
+  //   );
+  // }
+
 }
