@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'package:http/http.dart' as http;
 import '../core/constants/api_constants.dart';
+import '../models/evento_calendario.dart';
 
 class AsignacionesService {
   
@@ -36,6 +37,25 @@ class AsignacionesService {
       print("Error obteniendo tarea: $e");
     }
     return null; // Si no hay tarea o falla
+  }
+
+  Future<List<EventoCalendario>> getEventosPorMes(int mes, int anio) async {
+    final url = Uri.parse('${ApiConstants.baseUrl}/Asignaciones/calendario?mes=$mes&anio=$anio');
+    
+    try {
+      final response = await http.get(url);
+      
+      if (response.statusCode == 200) {
+        final List<dynamic> data = jsonDecode(response.body);
+        return data.map((json) => EventoCalendario.fromJson(json)).toList();
+      } else {
+        print("Error fetching events: ${response.body}");
+        return [];
+      }
+    } catch (e) {
+      print("Error conexión calendario: $e");
+      return [];
+    }
   }
 
   // Guardar asignación con FECHA
