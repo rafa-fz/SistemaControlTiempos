@@ -280,7 +280,7 @@ class _DetalleOrdenScreenState extends State<DetalleOrdenScreen>
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text("${widget.orden.codigoProducto} | ${widget.orden.producto}",
+                Text("${widget.orden.codigoProducto} - ${widget.orden.producto}",
                   style: GoogleFonts.inter(
                     fontSize: 16,
                     fontWeight: FontWeight.bold,
