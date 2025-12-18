@@ -141,9 +141,9 @@ class _LoginScreenSupervisorState extends State<LoginScreenSupervisor> {
                           border: OutlineInputBorder(),
                         ),
                         textInputAction: TextInputAction.next,
-                        onFieldSubmitted: (_) => FocusScope.of(
-                          context,
-                        ).requestFocus(_passwordFocusNode),
+                        // onFieldSubmitted: (_) => FocusScope.of(
+                        //   context,
+                        // ).requestFocus(_passwordFocusNode),
                         validator: (v) =>
                             v!.isEmpty ? 'Por favor ingresa tu cédula' : null,
                       ),
