@@ -5,11 +5,13 @@ import 'views/calendario_view.dart';
 import 'views/orden_view.dart';
 
 class HomeSupervisorScreen extends StatefulWidget {
+  final String cedula;
   final String nombre;
   final String cargo;
 
   const HomeSupervisorScreen({
     super.key,
+    required this.cedula,
     required this.nombre,
     required this.cargo,
   });
@@ -22,10 +24,10 @@ class _HomeSupervisorScreenState extends State<HomeSupervisorScreen> {
   int _selectedIndex = 0; // Controla qué vista se muestra
 
   // Lista de vistas (Páginas de la derecha)
-  final List<Widget> _views = [
+  List<Widget> get _views => [
     const Center(child: Text("Dashboard Principal")), // Índice 0
     const CalendarioView(), // Índice 1 (El calendario)
-    const OrdenView(), // Índice 2
+    OrdenView(cedulaSupervisor: widget.cedula), // Índice 2
     const Center(child: Text("Personal")), // Índice 3
   ];
 
