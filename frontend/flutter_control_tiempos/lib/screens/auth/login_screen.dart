@@ -3,11 +3,13 @@ import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_strings.dart';
-import '../../widgets/common/gradient_button.dart'; // Asegúrate de tener este widget o usa ElevatedButton
+// import '../../widgets/common/gradient_button.dart'; // Asegúrate de tener este widget o usa ElevatedButton
 import '../../services/auth_service.dart';
-import '../home/home_screen.dart';
+// import '../home/home_screen.dart';
+import '../home/home_supervisor_screen.dart';
 
-class LoginScreenSupervisor extends StatefulWidget { // <--- NOMBRE CAMBIADO
+class LoginScreenSupervisor extends StatefulWidget {
+  // <--- NOMBRE CAMBIADO
   const LoginScreenSupervisor({super.key});
 
   @override
@@ -43,21 +45,29 @@ class _LoginScreenSupervisorState extends State<LoginScreenSupervisor> {
 
         if (!mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Hola ${response.nombre} (${response.cargo})'),
-          backgroundColor: Colors.green,
-        ),
-      );
-        
+          const SnackBar(
+            content: Text('Login exitoso'),
+            backgroundColor: Colors.green,
+          ),
+        );
+
         // El supervisor siempre va al Home administrativo
         Navigator.pushReplacement(
           context,
-          MaterialPageRoute(builder: (context) => const HomeScreen()),
+          MaterialPageRoute(
+            builder: (context) => HomeSupervisorScreen(
+              // AQUÍ PASAMOS LOS DATOS DE LA RESPUESTA AL HOME
+              nombre: response.nombre,
+              cargo: response.cargo,
+            ),
+          ),
         );
-
       } catch (e) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(e.toString().replaceAll('Exception: ', '')), backgroundColor: Colors.red),
+          SnackBar(
+            content: Text(e.toString().replaceAll('Exception: ', '')),
+            backgroundColor: Colors.red,
+          ),
         );
       } finally {
         if (mounted) setState(() => _isLoading = false);
@@ -72,9 +82,14 @@ class _LoginScreenSupervisorState extends State<LoginScreenSupervisor> {
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
+        toolbarHeight: 80,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios, color: AppColors.primary),
-          onPressed: () => Navigator.pop(context), // Regresar al Kiosco
+          icon: const Icon(
+            Icons.arrow_back,
+            color: AppColors.primary,
+            size: 40,
+          ),
+          onPressed: () => Navigator.pop(context),
         ),
       ),
       body: Center(
@@ -91,7 +106,11 @@ class _LoginScreenSupervisorState extends State<LoginScreenSupervisor> {
                 Text(
                   "Acceso Supervisor",
                   textAlign: TextAlign.center,
-                  style: GoogleFonts.inter(fontSize: 24, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
+                  style: GoogleFonts.inter(
+                    fontSize: 24,
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.textPrimary,
+                  ),
                 ),
                 const SizedBox(height: 40),
 
@@ -103,15 +122,16 @@ class _LoginScreenSupervisorState extends State<LoginScreenSupervisor> {
                         controller: _cedulaController,
                         keyboardType: TextInputType.number,
                         inputFormatters: [
-              FilteringTextInputFormatter.digitsOnly,
-              LengthLimitingTextInputFormatter(10),
-            ],
+                          FilteringTextInputFormatter.digitsOnly,
+                          LengthLimitingTextInputFormatter(10),
+                        ],
                         decoration: const InputDecoration(
                           labelText: AppStrings.username,
                           prefixIcon: Icon(Icons.person_outline),
                           border: OutlineInputBorder(),
                         ),
-                        validator: (v) => v!.isEmpty ? 'Por favor ingresa tu cédula' : null,
+                        validator: (v) =>
+                            v!.isEmpty ? 'Por favor ingresa tu cédula' : null,
                       ),
                       const SizedBox(height: 20),
                       TextFormField(
@@ -122,28 +142,48 @@ class _LoginScreenSupervisorState extends State<LoginScreenSupervisor> {
                           prefixIcon: const Icon(Icons.lock_outline),
                           border: const OutlineInputBorder(),
                           suffixIcon: IconButton(
-                            icon: Icon(_obscurePassword ? Icons.visibility_off : Icons.visibility),
-                            onPressed: () => setState(() => _obscurePassword = !_obscurePassword),
+                            icon: Icon(
+                              _obscurePassword
+                                  ? Icons.visibility_off
+                                  : Icons.visibility,
+                            ),
+                            onPressed: () => setState(
+                              () => _obscurePassword = !_obscurePassword,
+                            ),
                           ),
                         ),
-                        validator: (v) => v!.isEmpty ? 'Por favor ingresa tu contraseña' : null,
+                        validator: (v) => v!.isEmpty
+                            ? 'Por favor ingresa tu contraseña'
+                            : null,
                       ),
                     ],
                   ),
                 ),
                 const SizedBox(height: 30),
-                
+
                 // Botón de Login (Usando tu GradientButton o uno estándar)
                 ElevatedButton(
                   onPressed: _isLoading ? null : _handleLogin,
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.primary,
                     padding: const EdgeInsets.symmetric(vertical: 15),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10))
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(10),
+                    ),
                   ),
-                  child: _isLoading 
-                    ? const SizedBox(height: 20, width: 20, child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2))
-                    : const Text("INGRESAR", style: TextStyle(fontSize: 16, color: Colors.white)),
+                  child: _isLoading
+                      ? const SizedBox(
+                          height: 20,
+                          width: 20,
+                          child: CircularProgressIndicator(
+                            color: Colors.white,
+                            strokeWidth: 2,
+                          ),
+                        )
+                      : const Text(
+                          "INGRESAR",
+                          style: TextStyle(fontSize: 16, color: Colors.white),
+                        ),
                 ),
               ],
             ),
