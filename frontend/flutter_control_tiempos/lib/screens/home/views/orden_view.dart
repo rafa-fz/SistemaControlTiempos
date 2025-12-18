@@ -3,10 +3,11 @@ import 'package:google_fonts/google_fonts.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../models/orden_produccion.dart'; 
 import '../../../services/ordenes_service.dart';
-import '../../ordenes/detalle_orden_screen.dart'; 
+import 'detalle_orden_view.dart';
 
 class OrdenView extends StatefulWidget {
-  const OrdenView({super.key});
+  final String cedulaSupervisor;
+  const OrdenView({super.key, required this.cedulaSupervisor});
 
   @override
   State<OrdenView> createState() => _OrdenViewState();
@@ -43,7 +44,7 @@ class _OrdenViewState extends State<OrdenView> {
 
         return ListView.separated(
           shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
+          // physics: const NeverScrollableScrollPhysics(),
           itemCount: snapshot.data!.length,
           separatorBuilder: (_, __) => const SizedBox(height: 12),
           itemBuilder: (context, index) {
@@ -63,7 +64,7 @@ class _OrdenViewState extends State<OrdenView> {
         Navigator.push(
           context, 
           MaterialPageRoute(
-            builder: (context) => DetalleOrdenScreen(orden: orden)
+            builder: (context) => DetalleOrdenView(orden: orden, cedulaSupervisor: widget.cedulaSupervisor )
           )
         );
       },
