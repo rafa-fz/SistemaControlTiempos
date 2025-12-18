@@ -94,7 +94,7 @@ class _HomeSupervisorScreenState extends State<HomeSupervisorScreen> {
           _buildMenuItem(0, "Dashboard", Icons.dashboard_outlined),
           _buildMenuItem(1, "Calendario", Icons.calendar_month_outlined),
           _buildMenuItem(2, "Órdenes", Icons.assignment_outlined),
-          _buildMenuItem(3, "Personal", Icons.people_outline),
+          // _buildMenuItem(3, "Personal", Icons.people_outline),
 
           const Spacer(),
 
