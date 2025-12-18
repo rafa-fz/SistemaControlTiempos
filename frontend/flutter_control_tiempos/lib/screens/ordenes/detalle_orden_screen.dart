@@ -87,7 +87,7 @@ class _DetalleOrdenScreenState extends State<DetalleOrdenScreen>
 
     // ¡OJO! Aquí debes poner una cédula de supervisor QUE EXISTA en tu base de datos.
     // Si usas "1717171717" y ese usuario no existe, fallará por llave foránea.
-    const String cedulaSupervisorReal = "1727683656";
+    const String cedulaSupervisorReal = "";
 
     bool exito = await _asignacionesService.asignarOperario(
       _selectedOperario!,
