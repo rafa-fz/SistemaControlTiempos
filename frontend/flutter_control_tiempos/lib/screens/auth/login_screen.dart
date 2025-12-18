@@ -25,10 +25,19 @@ class _LoginScreenSupervisorState extends State<LoginScreenSupervisor> {
 
   final AuthService _authService = AuthService();
 
+  late FocusNode _passwordFocusNode;
+
+  @override
+  void initState() {
+    super.initState();
+    _passwordFocusNode = FocusNode();
+  }
+
   @override
   void dispose() {
     _cedulaController.dispose();
     _passwordController.dispose();
+    _passwordFocusNode.dispose();
     super.dispose();
   }
 
@@ -57,6 +66,7 @@ class _LoginScreenSupervisorState extends State<LoginScreenSupervisor> {
           MaterialPageRoute(
             builder: (context) => HomeSupervisorScreen(
               // AQUÍ PASAMOS LOS DATOS DE LA RESPUESTA AL HOME
+              cedula: response.cedula,
               nombre: response.nombre,
               cargo: response.cargo,
             ),
@@ -130,6 +140,10 @@ class _LoginScreenSupervisorState extends State<LoginScreenSupervisor> {
                           prefixIcon: Icon(Icons.person_outline),
                           border: OutlineInputBorder(),
                         ),
+                        textInputAction: TextInputAction.next,
+                        onFieldSubmitted: (_) => FocusScope.of(
+                          context,
+                        ).requestFocus(_passwordFocusNode),
                         validator: (v) =>
                             v!.isEmpty ? 'Por favor ingresa tu cédula' : null,
                       ),
@@ -137,6 +151,12 @@ class _LoginScreenSupervisorState extends State<LoginScreenSupervisor> {
                       TextFormField(
                         controller: _passwordController,
                         obscureText: _obscurePassword,
+                        focusNode: _passwordFocusNode,
+                        textInputAction: TextInputAction.done,
+                        onFieldSubmitted: (_) {
+                          if (!_isLoading) _handleLogin();
+                          
+                        },
                         decoration: InputDecoration(
                           labelText: AppStrings.password,
                           prefixIcon: const Icon(Icons.lock_outline),
