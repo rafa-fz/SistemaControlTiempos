@@ -1,0 +1,140 @@
+{
+  "Version": 1,
+  "WorkspaceRootPath": "C:\\Users\\Administrador\\Documents\\DEV TESIS\\API\\TempoAPI\\",
+  "Documents": [
+    {
+      "AbsoluteMoniker": "D:0:0:{526491F2-B9BE-4B8F-8ED8-D58F2B66AF64}|TempoAPI\\TempoAPI.csproj|c:\\users\\administrador\\documents\\dev tesis\\api\\tempoapi\\tempoapi\\controllers\\asignacionescontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{526491F2-B9BE-4B8F-8ED8-D58F2B66AF64}|TempoAPI\\TempoAPI.csproj|solutionrelative:tempoapi\\controllers\\asignacionescontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{526491F2-B9BE-4B8F-8ED8-D58F2B66AF64}|TempoAPI\\TempoAPI.csproj|c:\\users\\administrador\\documents\\dev tesis\\api\\tempoapi\\tempoapi\\controllers\\ordenescontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{526491F2-B9BE-4B8F-8ED8-D58F2B66AF64}|TempoAPI\\TempoAPI.csproj|solutionrelative:tempoapi\\controllers\\ordenescontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{526491F2-B9BE-4B8F-8ED8-D58F2B66AF64}|TempoAPI\\TempoAPI.csproj|c:\\users\\administrador\\documents\\dev tesis\\api\\tempoapi\\tempoapi\\models\\asignacion.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{526491F2-B9BE-4B8F-8ED8-D58F2B66AF64}|TempoAPI\\TempoAPI.csproj|solutionrelative:tempoapi\\models\\asignacion.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{526491F2-B9BE-4B8F-8ED8-D58F2B66AF64}|TempoAPI\\TempoAPI.csproj|c:\\users\\administrador\\documents\\dev tesis\\api\\tempoapi\\tempoapi\\controllers\\authcontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{526491F2-B9BE-4B8F-8ED8-D58F2B66AF64}|TempoAPI\\TempoAPI.csproj|solutionrelative:tempoapi\\controllers\\authcontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{526491F2-B9BE-4B8F-8ED8-D58F2B66AF64}|TempoAPI\\TempoAPI.csproj|c:\\users\\administrador\\documents\\dev tesis\\api\\tempoapi\\tempoapi\\controllers\\ordenescontroller v2.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{526491F2-B9BE-4B8F-8ED8-D58F2B66AF64}|TempoAPI\\TempoAPI.csproj|solutionrelative:tempoapi\\controllers\\ordenescontroller v2.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{526491F2-B9BE-4B8F-8ED8-D58F2B66AF64}|TempoAPI\\TempoAPI.csproj|c:\\users\\administrador\\documents\\dev tesis\\api\\tempoapi\\tempoapi\\properties\\launchsettings.json||{90A6B3A7-C1A3-4009-A288-E2FF89E96FA0}",
+      "RelativeMoniker": "D:0:0:{526491F2-B9BE-4B8F-8ED8-D58F2B66AF64}|TempoAPI\\TempoAPI.csproj|solutionrelative:tempoapi\\properties\\launchsettings.json||{90A6B3A7-C1A3-4009-A288-E2FF89E96FA0}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{526491F2-B9BE-4B8F-8ED8-D58F2B66AF64}|TempoAPI\\TempoAPI.csproj|c:\\users\\administrador\\documents\\dev tesis\\api\\tempoapi\\tempoapi\\models\\orden.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{526491F2-B9BE-4B8F-8ED8-D58F2B66AF64}|TempoAPI\\TempoAPI.csproj|solutionrelative:tempoapi\\models\\orden.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    }
+  ],
+  "DocumentGroupContainers": [
+    {
+      "Orientation": 0,
+      "VerticalTabListWidth": 256,
+      "DocumentGroups": [
+        {
+          "DockedWidth": 200,
+          "SelectedChildIndex": 3,
+          "Children": [
+            {
+              "$type": "Document",
+              "DocumentIndex": 5,
+              "Title": "launchSettings.json",
+              "DocumentMoniker": "C:\\Users\\Administrador\\Documents\\DEV TESIS\\API\\TempoAPI\\TempoAPI\\Properties\\launchSettings.json",
+              "RelativeDocumentMoniker": "TempoAPI\\Properties\\launchSettings.json",
+              "ToolTip": "C:\\Users\\Administrador\\Documents\\DEV TESIS\\API\\TempoAPI\\TempoAPI\\Properties\\launchSettings.json",
+              "RelativeToolTip": "TempoAPI\\Properties\\launchSettings.json",
+              "ViewState": "AgIAABEAAAAAAAAAAAAqwCcAAAAHAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001642|",
+              "WhenOpened": "2025-12-03T17:04:35.243Z",
+              "IsPinned": true,
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 3,
+              "Title": "AuthController.cs",
+              "DocumentMoniker": "C:\\Users\\Administrador\\Documents\\DEV TESIS\\API\\TempoAPI\\TempoAPI\\Controllers\\AuthController.cs",
+              "RelativeDocumentMoniker": "TempoAPI\\Controllers\\AuthController.cs",
+              "ToolTip": "C:\\Users\\Administrador\\Documents\\DEV TESIS\\API\\TempoAPI\\TempoAPI\\Controllers\\AuthController.cs",
+              "RelativeToolTip": "TempoAPI\\Controllers\\AuthController.cs",
+              "ViewState": "AgIAADMAAABA3MzMzAwiwAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-12-18T15:02:57.171Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 1,
+              "Title": "OrdenesController.cs",
+              "DocumentMoniker": "C:\\Users\\Administrador\\Documents\\DEV TESIS\\API\\TempoAPI\\TempoAPI\\Controllers\\OrdenesController.cs",
+              "RelativeDocumentMoniker": "TempoAPI\\Controllers\\OrdenesController.cs",
+              "ToolTip": "C:\\Users\\Administrador\\Documents\\DEV TESIS\\API\\TempoAPI\\TempoAPI\\Controllers\\OrdenesController.cs",
+              "RelativeToolTip": "TempoAPI\\Controllers\\OrdenesController.cs",
+              "ViewState": "AgIAAA0AAAAAAAAAAAA1wBgAAAAiAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-12-11T20:47:08.514Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 0,
+              "Title": "AsignacionesController.cs",
+              "DocumentMoniker": "C:\\Users\\Administrador\\Documents\\DEV TESIS\\API\\TempoAPI\\TempoAPI\\Controllers\\AsignacionesController.cs",
+              "RelativeDocumentMoniker": "TempoAPI\\Controllers\\AsignacionesController.cs",
+              "ToolTip": "C:\\Users\\Administrador\\Documents\\DEV TESIS\\API\\TempoAPI\\TempoAPI\\Controllers\\AsignacionesController.cs",
+              "RelativeToolTip": "TempoAPI\\Controllers\\AsignacionesController.cs",
+              "ViewState": "AgIAADwAAAAAAAAAAAAowFIAAAARAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-12-11T18:50:05.433Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 2,
+              "Title": "Asignacion.cs",
+              "DocumentMoniker": "C:\\Users\\Administrador\\Documents\\DEV TESIS\\API\\TempoAPI\\TempoAPI\\Models\\Asignacion.cs",
+              "RelativeDocumentMoniker": "TempoAPI\\Models\\Asignacion.cs",
+              "ToolTip": "C:\\Users\\Administrador\\Documents\\DEV TESIS\\API\\TempoAPI\\TempoAPI\\Models\\Asignacion.cs",
+              "RelativeToolTip": "TempoAPI\\Models\\Asignacion.cs",
+              "ViewState": "AgIAABAAAAAAAAAAAAAgwBwAAAAiAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-12-11T18:18:52.792Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 6,
+              "Title": "Orden.cs",
+              "DocumentMoniker": "C:\\Users\\Administrador\\Documents\\DEV TESIS\\API\\TempoAPI\\TempoAPI\\Models\\Orden.cs",
+              "RelativeDocumentMoniker": "TempoAPI\\Models\\Orden.cs",
+              "ToolTip": "C:\\Users\\Administrador\\Documents\\DEV TESIS\\API\\TempoAPI\\TempoAPI\\Models\\Orden.cs",
+              "RelativeToolTip": "TempoAPI\\Models\\Orden.cs",
+              "ViewState": "AgIAAAIAAAAAAAAAAEAlwBkAAAAlAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-12-11T18:17:47.309Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 4,
+              "Title": "OrdenesController v2.cs",
+              "DocumentMoniker": "C:\\Users\\Administrador\\Documents\\DEV TESIS\\API\\TempoAPI\\TempoAPI\\Controllers\\OrdenesController v2.cs",
+              "RelativeDocumentMoniker": "TempoAPI\\Controllers\\OrdenesController v2.cs",
+              "ToolTip": "C:\\Users\\Administrador\\Documents\\DEV TESIS\\API\\TempoAPI\\TempoAPI\\Controllers\\OrdenesController v2.cs",
+              "RelativeToolTip": "TempoAPI\\Controllers\\OrdenesController v2.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAQAAAAgAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-12-11T18:15:06.667Z",
+              "EditorCaption": ""
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

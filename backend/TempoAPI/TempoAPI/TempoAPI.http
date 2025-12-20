@@ -1,0 +1,6 @@
+@TempoAPI_HostAddress = http://localhost:5132
+
+GET {{TempoAPI_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
