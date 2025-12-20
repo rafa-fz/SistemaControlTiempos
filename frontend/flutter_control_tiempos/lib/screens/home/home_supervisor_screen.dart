@@ -8,12 +8,14 @@ class HomeSupervisorScreen extends StatefulWidget {
   final String cedula;
   final String nombre;
   final String cargo;
+  final String area;
 
   const HomeSupervisorScreen({
     super.key,
     required this.cedula,
     required this.nombre,
     required this.cargo,
+    required this.area,
   });
 
   @override
@@ -26,8 +28,8 @@ class _HomeSupervisorScreenState extends State<HomeSupervisorScreen> {
   // Lista de vistas (Páginas de la derecha)
   List<Widget> get _views => [
     const Center(child: Text("Dashboard Principal")), // Índice 0
-    const CalendarioView(), // Índice 1 (El calendario)
-    OrdenView(cedulaSupervisor: widget.cedula), // Índice 2
+    CalendarioView(cedulaSupervisor: widget.cedula, areaSupervisor: widget.area), // Índice 1
+    OrdenView(cedulaSupervisor: widget.cedula, areaSupervisor: widget.area), // Índice 2
     const Center(child: Text("Personal")), // Índice 3
   ];
 

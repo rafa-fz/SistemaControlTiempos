@@ -69,6 +69,7 @@ class _LoginScreenSupervisorState extends State<LoginScreenSupervisor> {
               cedula: response.cedula,
               nombre: response.nombre,
               cargo: response.cargo,
+              area: response.area,
             ),
           ),
         );

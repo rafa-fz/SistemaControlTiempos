@@ -84,8 +84,9 @@ class _LoginScreenOperarioState extends State<LoginScreenOperario> {
           MaterialPageRoute(
             builder: (context) => HomeSupervisorScreen(
               cedula: response.cedula,
-              nombre: response.nombre, // <--- Agregado
-              cargo: response.cargo, // <--- Agregado
+              nombre: response.nombre,
+              cargo: response.cargo, 
+              area: response.area,
             ),
           ),
         );

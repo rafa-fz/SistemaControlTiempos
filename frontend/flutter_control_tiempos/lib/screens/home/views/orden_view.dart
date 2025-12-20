@@ -7,7 +7,13 @@ import 'detalle_orden_view.dart';
 
 class OrdenView extends StatefulWidget {
   final String cedulaSupervisor;
-  const OrdenView({super.key, required this.cedulaSupervisor});
+  final String areaSupervisor;
+  
+  const OrdenView({
+    super.key, 
+    required this.cedulaSupervisor, 
+    required this.areaSupervisor
+  });
 
   @override
   State<OrdenView> createState() => _OrdenViewState();
@@ -15,7 +21,11 @@ class OrdenView extends StatefulWidget {
 
 class _OrdenViewState extends State<OrdenView> {
   final OrdenesService _ordenesService = OrdenesService();
-  late Future<List<OrdenProduccion>> _ordenesFuture;
+  
+  List<OrdenProduccion> _listaOrdenes = [];
+  List<OrdenProduccion> _ordenesFiltradas = [];
+  bool _cargando = true;
+  String _busquedaTexto = ''; 
 
   @override
   void initState() {
@@ -23,40 +33,122 @@ class _OrdenViewState extends State<OrdenView> {
     _cargarOrdenes();
   }
 
-  void _cargarOrdenes() {
+  Future<void> _cargarOrdenes() async {
+    try {
+      final ordenes = await _ordenesService.getOrdenes();
+      if (!mounted) return;
+      setState(() {
+        _listaOrdenes = ordenes;
+        _aplicarFiltros(); 
+        _cargando = false;
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _cargando = false);
+    }
+  }
+
+  void _aplicarFiltros() {
     setState(() {
-      _ordenesFuture = _ordenesService.getOrdenes();
+      _ordenesFiltradas = _listaOrdenes.where((orden) {
+        
+        // --- 1. FILTRO DE ÁREA ---
+        bool coincideArea = true;
+        
+        // Verificamos si hay que filtrar (Si no es 'Todas' ni 'TODOS')
+        if (widget.areaSupervisor != 'Todas' && widget.areaSupervisor != 'TODOS') {
+           
+           String areaOrden = orden.almacen;
+           String areaSuper = widget.areaSupervisor;
+
+           // --- LÓGICA ESPECIAL PARA "EL CARMEN" ---
+           if (areaSuper == "PLANTA EL CARMEN" && areaOrden.contains("EL CARMEN")) {
+              coincideArea = true;
+           } 
+           // --- LÓGICA GENERAL (Veterinaria, Humana, etc.) ---
+           else {
+              coincideArea = areaOrden == areaSuper;
+           }
+        }
+
+        // --- 2. FILTRO DE TEXTO (Buscador manual) ---
+        bool coincideTexto = true;
+        if (_busquedaTexto.isNotEmpty) {
+          String q = _busquedaTexto.toLowerCase();
+          coincideTexto = orden.producto.toString().toLowerCase().contains(q) || 
+                          orden.numeroOrden.toString().toLowerCase().contains(q) ||
+                          orden.codigoProducto.toString().toLowerCase().contains(q);
+        }
+
+        return coincideArea && coincideTexto;
+      }).toList();
     });
   }
 
   @override
   Widget build(BuildContext context) {
-    return FutureBuilder<List<OrdenProduccion>>(
-      future: _ordenesFuture,
-      builder: (context, snapshot) {
-        if (snapshot.connectionState == ConnectionState.waiting) {
-          return const Center(child: CircularProgressIndicator());
-        } else if (snapshot.hasError) {
-          return Center(child: Text("Error: ${snapshot.error}"));
-        } else if (!snapshot.hasData || snapshot.data!.isEmpty) {
-          return const Center(child: Text('No hay órdenes programadas.'));
-        }
+    return Column(
+      children: [
+        // --- BARRA DE BÚSQUEDA ---
+        Padding(
+          padding: const EdgeInsets.all(16.0),
+          child: TextField(
+            decoration: InputDecoration(
+              hintText: 'Buscar orden, producto...',
+              prefixIcon: const Icon(Icons.search),
+              filled: true,
+              fillColor: Colors.grey[100],
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+                borderSide: BorderSide.none,
+              ),
+              contentPadding: const EdgeInsets.symmetric(vertical: 0),
+            ),
+            onChanged: (texto) {
+              _busquedaTexto = texto;
+              _aplicarFiltros();
+            },
+          ),
+        ),
 
-        return ListView.separated(
-          shrinkWrap: true,
-          // physics: const NeverScrollableScrollPhysics(),
-          itemCount: snapshot.data!.length,
-          separatorBuilder: (_, __) => const SizedBox(height: 12),
-          itemBuilder: (context, index) {
-            final orden = snapshot.data![index];
-            return _buildOrdenCard(orden);
-          },
-        );
-      },
+        // --- LISTA DE ÓRDENES ---
+        Expanded(
+          child: _cargando
+              ? const Center(child: CircularProgressIndicator())
+              : RefreshIndicator(
+                  onRefresh: _cargarOrdenes,
+                  child: _ordenesFiltradas.isEmpty
+                      ? Center(
+                          child: Padding(
+                            padding: const EdgeInsets.all(20.0),
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                const Icon(Icons.assignment_outlined, size: 50, color: Colors.grey),
+                                const SizedBox(height: 10),
+                                Text(
+                                  'No hay órdenes visibles para:\n${widget.areaSupervisor}',
+                                  style: const TextStyle(color: Colors.grey),
+                                  textAlign: TextAlign.center,
+                                ),
+                              ],
+                            ),
+                          ),
+                        )
+                      : ListView.separated(
+                          padding: const EdgeInsets.symmetric(horizontal: 16),
+                          itemCount: _ordenesFiltradas.length,
+                          separatorBuilder: (_, __) => const SizedBox(height: 12),
+                          itemBuilder: (context, index) {
+                            final orden = _ordenesFiltradas[index];
+                            return _buildOrdenCard(orden);
+                          },
+                        ),
+                ),
+        ),
+      ],
     );
   }
-
-
 
   Widget _buildOrdenCard(OrdenProduccion orden) {
     return GestureDetector(
@@ -64,7 +156,11 @@ class _OrdenViewState extends State<OrdenView> {
         Navigator.push(
           context, 
           MaterialPageRoute(
-            builder: (context) => DetalleOrdenView(orden: orden, cedulaSupervisor: widget.cedulaSupervisor )
+            builder: (context) => DetalleOrdenView(
+              orden: orden, 
+              cedulaSupervisor: widget.cedulaSupervisor, 
+              areaSupervisor: widget.areaSupervisor
+            )
           )
         );
       },
@@ -106,7 +202,7 @@ class _OrdenViewState extends State<OrdenView> {
                         ],
                       ),
                       const SizedBox(height: 4),
-                      Text("${orden.codigoProducto} - ${orden.producto}", style: GoogleFonts.inter(fontSize: 16, color: AppColors.textPrimary)),
+                      Text("${orden.codigoProducto} | ${orden.producto}", style: GoogleFonts.inter(fontSize: 16, color: AppColors.textPrimary)),
                       const SizedBox(height: 8),
                       Row(
                         children: [

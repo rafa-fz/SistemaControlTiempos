@@ -39,8 +39,10 @@ class AsignacionesService {
     return null; // Si no hay tarea o falla
   }
 
-  Future<List<EventoCalendario>> getEventosPorMes(int mes, int anio) async {
-    final url = Uri.parse('${ApiConstants.baseUrl}/Asignaciones/calendario?mes=$mes&anio=$anio');
+  Future<List<EventoCalendario>> getEventosPorMes(int mes, int anio, String areaSup) async {
+    // Codificamos el área para que pase bien por la URL (espacios, tildes, etc.)
+    final areaSupEncoded = Uri.encodeComponent(areaSup);
+    final url = Uri.parse('${ApiConstants.baseUrl}/Asignaciones/calendario?mes=$mes&anio=$anio&areaSup=$areaSupEncoded');
     
     try {
       final response = await http.get(url);
