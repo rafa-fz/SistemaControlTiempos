@@ -13,8 +13,8 @@ class DetalleOrdenView extends StatefulWidget {
   final String areaSupervisor; // Recibimos el área del supervisor
 
   const DetalleOrdenView({
-    super.key, 
-    required this.orden, 
+    super.key,
+    required this.orden,
     required this.cedulaSupervisor,
     required this.areaSupervisor,
   });
@@ -23,7 +23,8 @@ class DetalleOrdenView extends StatefulWidget {
   State<DetalleOrdenView> createState() => _DetalleOrdenViewState();
 }
 
-class _DetalleOrdenViewState extends State<DetalleOrdenView> with SingleTickerProviderStateMixin {
+class _DetalleOrdenViewState extends State<DetalleOrdenView>
+    with SingleTickerProviderStateMixin {
   late TabController _tabController;
   final RecursosService _recursosService = RecursosService();
   final AsignacionesService _asignacionesService = AsignacionesService();
@@ -32,7 +33,7 @@ class _DetalleOrdenViewState extends State<DetalleOrdenView> with SingleTickerPr
   late Future<List<Recurso>> _recursosFuture;
   List<dynamic> _operariosDisponibles = [];
   List<dynamic> _equipoAsignado = [];
-  
+
   String? _selectedOperario;
   DateTime _selectedDate = DateTime.now();
   final Set<String> _selectedOperariosMultiple = {};
@@ -43,9 +44,9 @@ class _DetalleOrdenViewState extends State<DetalleOrdenView> with SingleTickerPr
     'PRODUCCION VETERINARIA',
     'PRODUCCION HUMANA',
     'PRODUCCION BIOLOGICOS',
-    'PLANTA EL CARMEN'
+    'PLANTA EL CARMEN',
   ];
-  
+
   @override
   void initState() {
     super.initState();
@@ -66,7 +67,9 @@ class _DetalleOrdenViewState extends State<DetalleOrdenView> with SingleTickerPr
 
   void _cargarDatos() {
     setState(() {
-      _recursosFuture = _recursosService.getRecursos(widget.orden.docentryOrden);
+      _recursosFuture = _recursosService.getRecursos(
+        widget.orden.docentryOrden,
+      );
     });
     _cargarEquipoAsignado();
   }
@@ -83,8 +86,10 @@ class _DetalleOrdenViewState extends State<DetalleOrdenView> with SingleTickerPr
 
   Future<void> _cargarEquipoAsignado() async {
     try {
-      var equipo = await _asignacionesService.getAsignados(widget.orden.docentryOrden);
-      if(mounted) setState(() => _equipoAsignado = equipo);
+      var equipo = await _asignacionesService.getAsignados(
+        widget.orden.docentryOrden,
+      );
+      if (mounted) setState(() => _equipoAsignado = equipo);
     } catch (e) {
       print("Error cargando equipo: $e");
     }
@@ -102,7 +107,9 @@ class _DetalleOrdenViewState extends State<DetalleOrdenView> with SingleTickerPr
       return;
     }
     if (_actividadController.text.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text("Escriba una actividad")));
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text("Escriba una actividad")));
       return;
     }
 
@@ -128,11 +135,17 @@ class _DetalleOrdenViewState extends State<DetalleOrdenView> with SingleTickerPr
         });
         Navigator.pop(context);
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text("Asignado correctamente"), backgroundColor: AppColors.success),
+          const SnackBar(
+            content: Text("Asignado correctamente"),
+            backgroundColor: AppColors.success,
+          ),
         );
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text("Error al guardar. Verifique datos."), backgroundColor: AppColors.error),
+          const SnackBar(
+            content: Text("Error al guardar. Verifique datos."),
+            backgroundColor: AppColors.error,
+          ),
         );
       }
     }
@@ -141,9 +154,9 @@ class _DetalleOrdenViewState extends State<DetalleOrdenView> with SingleTickerPr
   // --- MODAL CORREGIDO ---
   void _mostrarModalAsignacion() {
     setState(() => _selectedDate = DateTime.now());
-    
+
     final TextEditingController searchController = TextEditingController();
-    
+
     // --- 2. LÓGICA DE SELECCIÓN POR DEFECTO ---
     // Buscamos si el área del supervisor coincide con alguna de la lista (ignorando mayúsculas/minúsculas)
     String filtroAreaActual = 'TODOS';
@@ -160,24 +173,33 @@ class _DetalleOrdenViewState extends State<DetalleOrdenView> with SingleTickerPr
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (context, setModalState) {
-          
           // Lógica de filtrado
           List<dynamic> filteredOperarios() {
             return _operariosDisponibles.where((op) {
               final q = searchController.text.trim().toLowerCase();
-              final nombre = (op['Nombre'] ?? op['nombre'] ?? '').toString().toLowerCase(); 
-              final cedula = (op['Cedula'] ?? op['cedula'] ?? '').toString().toLowerCase();
-              final areaOp = (op['Area'] ?? op['area'] ?? '').toString(); 
+              final nombre = (op['Nombre'] ?? op['nombre'] ?? '')
+                  .toString()
+                  .toLowerCase();
+              final cedula = (op['Cedula'] ?? op['cedula'] ?? '')
+                  .toString()
+                  .toLowerCase();
+              final areaOp = (op['Area'] ?? op['area'] ?? '').toString();
 
               // Filtro Texto
-              final matchTexto = q.isEmpty || nombre.contains(q) || cedula.contains(q);
-              
+              final matchTexto =
+                  q.isEmpty || nombre.contains(q) || cedula.contains(q);
+
               // Filtro Área (Comparación laxa)
               bool matchArea = true;
               if (filtroAreaActual != 'TODOS') {
                 // Comparamos ignorando mayúsculas/minúsculas y espacios
-                 matchArea = areaOp.toUpperCase().contains(filtroAreaActual.toUpperCase()) || 
-                             filtroAreaActual.toUpperCase().contains(areaOp.toUpperCase());
+                matchArea =
+                    areaOp.toUpperCase().contains(
+                      filtroAreaActual.toUpperCase(),
+                    ) ||
+                    filtroAreaActual.toUpperCase().contains(
+                      areaOp.toUpperCase(),
+                    );
               }
 
               return matchTexto && matchArea;
@@ -187,10 +209,15 @@ class _DetalleOrdenViewState extends State<DetalleOrdenView> with SingleTickerPr
           return AlertDialog(
             backgroundColor: Colors.white,
             surfaceTintColor: Colors.white,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(16),
+            ),
             title: Text(
               "Asignar Actividad",
-              style: GoogleFonts.inter(fontWeight: FontWeight.bold, color: AppColors.farbioBlue),
+              style: GoogleFonts.inter(
+                fontWeight: FontWeight.bold,
+                color: AppColors.farbioBlue,
+              ),
             ),
             content: SizedBox(
               width: 500,
@@ -199,14 +226,22 @@ class _DetalleOrdenViewState extends State<DetalleOrdenView> with SingleTickerPr
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   // FECHA
-                  Text("Fecha de Ejecución:", style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                  Text(
+                    "Fecha de Ejecución:",
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
                   const SizedBox(height: 5),
                   InkWell(
                     onTap: () async {
                       final d = await showDatePicker(
                         context: context,
                         initialDate: _selectedDate,
-                        firstDate: DateTime.now().subtract(const Duration(days: 1)),
+                        firstDate: DateTime.now().subtract(
+                          const Duration(days: 1),
+                        ),
                         lastDate: DateTime(2026),
                       );
                       if (d != null) setModalState(() => _selectedDate = d);
@@ -221,8 +256,14 @@ class _DetalleOrdenViewState extends State<DetalleOrdenView> with SingleTickerPr
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Text(DateFormat('dd / MMM / yyyy').format(_selectedDate)),
-                          const Icon(Icons.calendar_today, size: 18, color: AppColors.farbioBlue),
+                          Text(
+                            DateFormat('dd / MMM / yyyy').format(_selectedDate),
+                          ),
+                          const Icon(
+                            Icons.calendar_today,
+                            size: 18,
+                            color: AppColors.farbioBlue,
+                          ),
                         ],
                       ),
                     ),
@@ -230,7 +271,13 @@ class _DetalleOrdenViewState extends State<DetalleOrdenView> with SingleTickerPr
                   const SizedBox(height: 15),
 
                   // --- FILTROS ---
-                  Text("Filtrar Operarios:", style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                  Text(
+                    "Filtrar Operarios:",
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
                   const SizedBox(height: 5),
                   Row(
                     children: [
@@ -240,48 +287,78 @@ class _DetalleOrdenViewState extends State<DetalleOrdenView> with SingleTickerPr
                         child: TextField(
                           controller: searchController,
                           decoration: InputDecoration(
-                            prefixIcon: const Icon(Icons.search, size: 20, color: Colors.grey),
+                            prefixIcon: const Icon(
+                              Icons.search,
+                              size: 20,
+                              color: Colors.grey,
+                            ),
                             hintText: "Buscar...",
-                            hintStyle: const TextStyle(fontSize: 13, color: Colors.grey),
+                            hintStyle: const TextStyle(
+                              fontSize: 13,
+                              color: Colors.grey,
+                            ),
                             isDense: true,
                             filled: true,
                             fillColor: Colors.white,
-                            contentPadding: const EdgeInsets.symmetric(vertical: 12, horizontal: 10),
+                            contentPadding: const EdgeInsets.symmetric(
+                              vertical: 12,
+                              horizontal: 10,
+                            ),
                             enabledBorder: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(10),
-                              borderSide: BorderSide(color: Colors.grey.shade300),
+                              borderSide: BorderSide(
+                                color: Colors.grey.shade300,
+                              ),
                             ),
                             focusedBorder: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(10),
-                              borderSide: const BorderSide(color: AppColors.farbioBlue),
+                              borderSide: const BorderSide(
+                                color: AppColors.farbioBlue,
+                              ),
                             ),
                           ),
                           onChanged: (_) => setModalState(() {}),
                         ),
                       ),
                       const SizedBox(width: 8),
-                      
+
                       // --- 3. DROPDOWN STYLING ---
                       Expanded(
-                        flex: 4, // Le di un poco más de espacio para que quepa el texto largo
+                        flex:
+                            4, // Le di un poco más de espacio para que quepa el texto largo
                         child: Container(
                           padding: const EdgeInsets.symmetric(horizontal: 10),
                           decoration: BoxDecoration(
                             color: Colors.white, // FONDO BLANCO
-                            border: Border.all(color: Colors.grey.shade300), // BORDE DELGADO
-                            borderRadius: BorderRadius.circular(10), // REDONDEADO
+                            border: Border.all(
+                              color: Colors.grey.shade300,
+                            ), // BORDE DELGADO
+                            borderRadius: BorderRadius.circular(
+                              10,
+                            ), // REDONDEADO
                           ),
                           child: DropdownButtonHideUnderline(
                             child: DropdownButton<String>(
                               isExpanded: true,
                               value: filtroAreaActual,
-                              icon: const Icon(Icons.keyboard_arrow_down, color: Colors.grey),
-                              style: GoogleFonts.inter(fontSize: 11, color: Colors.black87, fontWeight: FontWeight.w500),
+                              icon: const Icon(
+                                Icons.keyboard_arrow_down,
+                                color: Colors.grey,
+                              ),
+                              style: GoogleFonts.inter(
+                                fontSize: 11,
+                                color: Colors.black87,
+                                fontWeight: FontWeight.w500,
+                              ),
                               dropdownColor: Colors.white,
                               items: _areasFiltro.map((String area) {
                                 return DropdownMenuItem<String>(
                                   value: area,
-                                  child: Text(area, overflow: TextOverflow.ellipsis, maxLines: 1),
+                                  child: Text(
+                                    area,
+                                    overflow: TextOverflow.ellipsis,
+                                    maxLines: 1,
+                                  ),
                                 );
                               }).toList(),
                               onChanged: (val) {
@@ -300,97 +377,161 @@ class _DetalleOrdenViewState extends State<DetalleOrdenView> with SingleTickerPr
                   // LISTA DE RESULTADOS
                   ConstrainedBox(
                     constraints: const BoxConstraints(maxHeight: 200),
-                    child: Builder(builder: (context) {
-                      final list = filteredOperarios();
-                      if (list.isEmpty) {
-                         return Center(
-                           child: Padding(
-                             padding: const EdgeInsets.all(20.0),
-                             child: Text(
-                               "No hay operarios en:\n$filtroAreaActual", 
-                               textAlign: TextAlign.center,
-                               style: const TextStyle(color: Colors.grey, fontSize: 12)
-                             ),
-                           )
-                         );
-                      }
-                      
-                      return Scrollbar(
-                        thumbVisibility: true,
-                        child: ListView.separated(
-                          shrinkWrap: true,
-                          itemCount: list.length,
-                          separatorBuilder: (_,__) => const Divider(height: 1, indent: 16, endIndent: 16),
-                          itemBuilder: (ctx, i) {
-                            final op = list[i];
-                            final ced = (op['Cedula'] ?? op['cedula']).toString();
-                            final nombre = (op['Nombre'] ?? op['nombre']).toString();
-                            final area = (op['Area'] ?? op['area'] ?? '').toString();
-                            
-                            final isSelected = _selectedOperariosMultiple.contains(ced);
-                            
-                            return InkWell(
-                              onTap: () => setModalState(() {
-                                if (isSelected) _selectedOperariosMultiple.remove(ced);
-                                else _selectedOperariosMultiple.add(ced);
-                              }),
-                              child: Padding(
-                                padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
-                                child: Row(
-                                  children: [
-                                    Checkbox(
-                                      value: isSelected,
-                                      activeColor: AppColors.farbioBlue,
-                                      onChanged: (v) => setModalState(() {
-                                        if (v == true) _selectedOperariosMultiple.add(ced);
-                                        else _selectedOperariosMultiple.remove(ced);
-                                      }),
-                                    ),
-                                    Expanded(
-                                      child: Column(
-                                        crossAxisAlignment: CrossAxisAlignment.start,
-                                        children: [
-                                          Text(nombre, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
-                                          Row(
-                                            children: [
-                                              Text(ced, style: const TextStyle(fontSize: 11, color: Colors.grey)),
-                                              if(area.isNotEmpty) ...[
-                                                const SizedBox(width: 8),
-                                                Container(
-                                                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                                                  decoration: BoxDecoration(
-                                                    color: Colors.blue.shade50,
-                                                    borderRadius: BorderRadius.circular(4)
-                                                  ),
-                                                  child: Text(area, style: TextStyle(fontSize: 9, color: Colors.blue.shade800, fontWeight: FontWeight.bold)),
-                                                )
-                                              ]
-                                            ],
-                                          )
-                                        ],
-                                      ),
-                                    )
-                                  ],
+                    child: Builder(
+                      builder: (context) {
+                        final list = filteredOperarios();
+                        if (list.isEmpty) {
+                          return Center(
+                            child: Padding(
+                              padding: const EdgeInsets.all(20.0),
+                              child: Text(
+                                "No hay operarios en:\n$filtroAreaActual",
+                                textAlign: TextAlign.center,
+                                style: const TextStyle(
+                                  color: Colors.grey,
+                                  fontSize: 12,
                                 ),
                               ),
-                            );
-                          },
-                        ),
-                      );
-                    }),
+                            ),
+                          );
+                        }
+
+                        return Scrollbar(
+                          thumbVisibility: true,
+                          child: ListView.separated(
+                            shrinkWrap: true,
+                            itemCount: list.length,
+                            separatorBuilder: (_, __) => const Divider(
+                              height: 1,
+                              indent: 16,
+                              endIndent: 16,
+                            ),
+                            itemBuilder: (ctx, i) {
+                              final op = list[i];
+                              final ced = (op['Cedula'] ?? op['cedula'])
+                                  .toString();
+                              final nombre = (op['Nombre'] ?? op['nombre'])
+                                  .toString();
+                              final area = (op['Area'] ?? op['area'] ?? '')
+                                  .toString();
+
+                              final isSelected = _selectedOperariosMultiple
+                                  .contains(ced);
+
+                              return InkWell(
+                                onTap: () => setModalState(() {
+                                  if (isSelected)
+                                    _selectedOperariosMultiple.remove(ced);
+                                  else
+                                    _selectedOperariosMultiple.add(ced);
+                                }),
+                                child: Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 4,
+                                    vertical: 2,
+                                  ),
+                                  child: Row(
+                                    children: [
+                                      Checkbox(
+                                        value: isSelected,
+                                        activeColor: AppColors.farbioBlue,
+                                        onChanged: (v) => setModalState(() {
+                                          if (v == true)
+                                            _selectedOperariosMultiple.add(ced);
+                                          else
+                                            _selectedOperariosMultiple.remove(
+                                              ced,
+                                            );
+                                        }),
+                                      ),
+                                      Expanded(
+                                        child: Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
+                                          children: [
+                                            Text(
+                                              nombre,
+                                              style: const TextStyle(
+                                                fontSize: 13,
+                                                fontWeight: FontWeight.w600,
+                                              ),
+                                            ),
+                                            Row(
+                                              children: [
+                                                Text(
+                                                  ced,
+                                                  style: const TextStyle(
+                                                    fontSize: 11,
+                                                    color: Colors.grey,
+                                                  ),
+                                                ),
+                                                if (area.isNotEmpty) ...[
+                                                  const SizedBox(width: 8),
+                                                  Container(
+                                                    padding:
+                                                        const EdgeInsets.symmetric(
+                                                          horizontal: 6,
+                                                          vertical: 2,
+                                                        ),
+                                                    decoration: BoxDecoration(
+                                                      color:
+                                                          Colors.blue.shade50,
+                                                      borderRadius:
+                                                          BorderRadius.circular(
+                                                            4,
+                                                          ),
+                                                    ),
+                                                    child: Text(
+                                                      area,
+                                                      style: TextStyle(
+                                                        fontSize: 9,
+                                                        color: Colors
+                                                            .blue
+                                                            .shade800,
+                                                        fontWeight:
+                                                            FontWeight.bold,
+                                                      ),
+                                                    ),
+                                                  ),
+                                                ],
+                                              ],
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              );
+                            },
+                          ),
+                        );
+                      },
+                    ),
                   ),
                   const SizedBox(height: 12),
 
                   // INPUT ACTIVIDAD
-                  Text("Actvidad:", style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                  Text(
+                    "Actvidad:",
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
                   const SizedBox(height: 5),
                   TextField(
                     controller: _actividadController,
                     decoration: InputDecoration(
                       // labelText: "Actividad",
                       hintText: "Ej: Pesaje, Limpieza",
-                      contentPadding: const EdgeInsets.symmetric(vertical: 12, horizontal: 12),
-                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+                      contentPadding: const EdgeInsets.symmetric(
+                        vertical: 12,
+                        horizontal: 12,
+                      ),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(10),
+                      ),
                     ),
                   ),
                 ],
@@ -398,16 +539,24 @@ class _DetalleOrdenViewState extends State<DetalleOrdenView> with SingleTickerPr
             ),
             actions: [
               TextButton(
-                onPressed: () => Navigator.pop(ctx), 
-                child: const Text("Cancelar", style: TextStyle(color: Colors.grey))
+                onPressed: () => Navigator.pop(ctx),
+                child: const Text(
+                  "Cancelar",
+                  style: TextStyle(color: Colors.grey),
+                ),
               ),
               ElevatedButton(
                 onPressed: _asignarOperario,
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.farbioBlue,
                   foregroundColor: Colors.white,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-                  padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10)
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 20,
+                    vertical: 10,
+                  ),
                 ),
                 child: const Text("Guardar"),
               ),
@@ -422,14 +571,14 @@ class _DetalleOrdenViewState extends State<DetalleOrdenView> with SingleTickerPr
 
   // ... (Resto de métodos iguales: _toggleTiempo, build principal, etc.)
 
-  Future<void> _toggleTiempo(String codigoRecurso) async {
-    try {
-      await _recursosService.registrarTiempo(codigoRecurso);
-      _cargarDatos();
-    } catch (e) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Error: $e')));
-    }
-  }
+  // Future<void> _toggleTiempo(String codigoRecurso) async {
+  //   try {
+  //     await _recursosService.registrarTiempo(codigoRecurso);
+  //     _cargarDatos();
+  //   } catch (e) {
+  //     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Error: $e')));
+  //   }
+  // }
 
   @override
   Widget build(BuildContext context) {
@@ -451,7 +600,8 @@ class _DetalleOrdenViewState extends State<DetalleOrdenView> with SingleTickerPr
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text("${widget.orden.codigoProducto} | ${widget.orden.producto}",
+                Text(
+                  "${widget.orden.codigoProducto} | ${widget.orden.producto}",
                   style: GoogleFonts.inter(
                     fontSize: 16,
                     fontWeight: FontWeight.bold,
@@ -462,7 +612,7 @@ class _DetalleOrdenViewState extends State<DetalleOrdenView> with SingleTickerPr
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    _info("Lote", widget.orden.lote), 
+                    _info("Lote", widget.orden.lote),
                     _info("Almacén", widget.orden.almacen),
                     _info("Cant.", "${widget.orden.cantidad}"),
                     _info("Estado", widget.orden.estado),
@@ -560,7 +710,7 @@ class _DetalleOrdenViewState extends State<DetalleOrdenView> with SingleTickerPr
                 //         ? Colors.white
                 //         : AppColors.farbioBlue,
                 //   ),
-                  // child: Text("ASIGNAR", style: TextStyle(color: r.estaActivo ? AppColors.farbioBlue : Colors.white)),
+                // child: Text("ASIGNAR", style: TextStyle(color: r.estaActivo ? AppColors.farbioBlue : Colors.white)),
                 // ),
               ),
             );
@@ -593,8 +743,18 @@ class _DetalleOrdenViewState extends State<DetalleOrdenView> with SingleTickerPr
               "${op['Nombre'] ?? op['nombre']} - ${op['area'] ?? op['Area']}",
               style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
             ),
-            subtitle: Text("${op['Actividad'] ?? op['actividad']} - $fecha", style: const TextStyle(fontSize: 14)),
-            trailing: Text( "Asignado", style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: AppColors.success)),
+            subtitle: Text(
+              "${op['Actividad'] ?? op['actividad']} - $fecha",
+              style: const TextStyle(fontSize: 14),
+            ),
+            trailing: Text(
+              "Asignado",
+              style: const TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.bold,
+                color: AppColors.success,
+              ),
+            ),
           ),
         );
       },
