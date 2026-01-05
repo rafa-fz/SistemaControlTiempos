@@ -92,8 +92,8 @@ class _CalendarioViewState extends State<CalendarioView> {
           if (_isLoading) const LinearProgressIndicator(minHeight: 2),
 
           TableCalendar<EventoCalendario>(
-            firstDay: DateTime.utc(2024, 1, 1),
-            lastDay: DateTime.utc(2030, 12, 31),
+            firstDay: DateTime.utc(2025, 1, 1),
+            lastDay: DateTime.utc(2050, 12, 31),
             focusedDay: _focusedDay,
             calendarFormat: _calendarFormat,
 
@@ -223,8 +223,7 @@ class _CalendarioViewState extends State<CalendarioView> {
                         color: Colors.grey[700],
                       ),
                     ),
-                    trailing: 
-                      Container(
+                    trailing: Container(
                       padding: const EdgeInsets.symmetric(
                         horizontal: 8,
                         vertical: 2,
@@ -234,15 +233,14 @@ class _CalendarioViewState extends State<CalendarioView> {
                         borderRadius: BorderRadius.circular(4),
                       ),
                       child: Text(
-                        evento.asignado,
+                        evento.nombreSupervisor,
                         style: GoogleFonts.inter(
                           fontSize: 11,
                           fontWeight: FontWeight.bold,
                           color: Colors.indigo,
                         ),
                       ),
-
-                  ),
+                    ),
                     onTap: () {
                       // Navigator.push(
                       //   context,
