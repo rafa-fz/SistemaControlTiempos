@@ -114,13 +114,16 @@ class _DetalleOrdenViewState extends State<DetalleOrdenView>
     }
 
     bool allSuccess = true;
+    String fechaParaBackend = DateFormat(
+      "yyyy-MM-dd'T'HH:mm:ss.SSS",
+    ).format(_selectedDate);
     for (var cedula in seleccionadas) {
       bool exito = await _asignacionesService.asignarOperario(
         cedula,
         widget.cedulaSupervisor,
         widget.orden.docentryOrden,
         _actividadController.text.trim(),
-        _selectedDate.toIso8601String(),
+        fechaParaBackend,
       );
       if (!exito) allSuccess = false;
     }
@@ -242,7 +245,7 @@ class _DetalleOrdenViewState extends State<DetalleOrdenView>
                         firstDate: DateTime.now().subtract(
                           const Duration(days: 1),
                         ),
-                        lastDate: DateTime(2026),
+                        lastDate: DateTime(2050),
                       );
                       if (d != null) setModalState(() => _selectedDate = d);
                     },
