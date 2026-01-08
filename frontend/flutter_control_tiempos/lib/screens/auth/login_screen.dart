@@ -89,7 +89,7 @@ class _LoginScreenSupervisorState extends State<LoginScreenSupervisor> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.backgroundLight,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
@@ -156,7 +156,6 @@ class _LoginScreenSupervisorState extends State<LoginScreenSupervisor> {
                         textInputAction: TextInputAction.done,
                         onFieldSubmitted: (_) {
                           if (!_isLoading) _handleLogin();
-                          
                         },
                         decoration: InputDecoration(
                           labelText: AppStrings.password,

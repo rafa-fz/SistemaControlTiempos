@@ -30,7 +30,8 @@ class _DetalleOrdenViewState extends State<DetalleOrdenView>
   final AsignacionesService _asignacionesService = AsignacionesService();
   final TextEditingController _actividadController = TextEditingController();
 
-  late Future<List<Recurso>> _recursosFuture;
+  List<Recurso> _recursosOrden = [];
+  bool _isLoadingRecursos = true;
   List<dynamic> _operariosDisponibles = [];
   List<dynamic> _equipoAsignado = [];
 
@@ -65,12 +66,21 @@ class _DetalleOrdenViewState extends State<DetalleOrdenView>
     super.dispose();
   }
 
-  void _cargarDatos() {
-    setState(() {
-      _recursosFuture = _recursosService.getRecursos(
+  Future<void> _cargarDatos() async {
+    try {
+      var recursos = await _recursosService.getRecursos(
         widget.orden.docentryOrden,
       );
-    });
+      if (mounted) {
+        setState(() {
+          _recursosOrden = recursos;
+          _isLoadingRecursos = false;
+        });
+      }
+    } catch (e) {
+      print("Error cargando recursos: $e");
+      if (mounted) setState(() => _isLoadingRecursos = false);
+    }
     _cargarEquipoAsignado();
   }
 
@@ -675,49 +685,42 @@ class _DetalleOrdenViewState extends State<DetalleOrdenView>
   );
 
   Widget _buildRecurso() {
-    return FutureBuilder<List<Recurso>>(
-      future: _recursosFuture,
-      builder: (ctx, snap) {
-        if (snap.connectionState == ConnectionState.waiting)
-          return const Center(child: CircularProgressIndicator());
-        if (!snap.hasData || snap.data!.isEmpty)
-          return const Center(child: Text("No hay recursos asignados."));
+    if (_isLoadingRecursos) {
+      return const Center(child: CircularProgressIndicator());
+    }
+    if (_recursosOrden.isEmpty) {
+      return const Center(child: Text("No hay recursos asignados."));
+    }
+    return ListView.builder(
+      padding: const EdgeInsets.all(16),
+      itemCount: _recursosOrden.length,
+      itemBuilder: (context, index) {
+        final recurso = _recursosOrden[index];
+        return Card(
+          child: ListTile(
+            leading: Icon(
+              Icons.settings,
+              color: recurso.estaActivo ? AppColors.success : Colors.grey,
+            ),
+            title: Text(
+              "${recurso.codigo}: ${recurso.nombre}",
+              style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
+            ),
+            subtitle: Text(
+              recurso.unidad,
+              style: const TextStyle(fontSize: 14),
+            ),
 
-        return ListView.builder(
-          padding: const EdgeInsets.all(16),
-          itemCount: snap.data!.length,
-          itemBuilder: (ctx, i) {
-            final r = snap.data![i];
-            return Card(
-              child: ListTile(
-                leading: Icon(
-                  Icons.settings,
-                  color: r.estaActivo ? AppColors.success : Colors.grey,
-                ),
-                title: Text.rich(
-                  TextSpan(
-                    children: [
-                      TextSpan(
-                        text: "${r.codigo}: ",
-                        style: TextStyle(fontWeight: FontWeight.bold),
-                      ),
-                      TextSpan(text: r.nombre),
-                    ],
-                  ),
-                ),
-                subtitle: Text(r.unidad),
-                // trailing: ElevatedButton(
-                //   onPressed: () => _toggleTiempo(r.codigo.toString()),
-                //   style: ElevatedButton.styleFrom(
-                //     backgroundColor: r.estaActivo
-                //         ? Colors.white
-                //         : AppColors.farbioBlue,
-                //   ),
-                // child: Text("ASIGNAR", style: TextStyle(color: r.estaActivo ? AppColors.farbioBlue : Colors.white)),
-                // ),
-              ),
-            );
-          },
+            // trailing: ElevatedButton(
+            //   onPressed: () => _toggleTiempo(recurso.codigo.toString()),
+            //   style: ElevatedButton.styleFrom(
+            //     backgroundColor: recurso.estaActivo
+            //         ? Colors.white
+            //         : AppColors.farbioBlue,
+            //   ),
+            // child: Text("ASIGNAR", style: TextStyle(color: recurso.estaActivo ? AppColors.farbioBlue : Colors.white)),
+            // ),
+          ),
         );
       },
     );
@@ -729,13 +732,8 @@ class _DetalleOrdenViewState extends State<DetalleOrdenView>
     return ListView.builder(
       padding: const EdgeInsets.all(16),
       itemCount: _equipoAsignado.length,
-      itemBuilder: (ctx, i) {
-        final op = _equipoAsignado[i];
-        String fecha = "";
-        if (op['HoraInicio'] != null || op['horaInicio'] != null) {
-          DateTime f = DateTime.parse(op['HoraInicio'] ?? op['horaInicio']);
-          fecha = DateFormat('dd/MM/yyyy').format(f);
-        }
+      itemBuilder: (context, index) {
+        final op = _equipoAsignado[index];
         return Card(
           child: ListTile(
             leading: CircleAvatar(
@@ -743,11 +741,11 @@ class _DetalleOrdenViewState extends State<DetalleOrdenView>
               child: const Icon(Icons.person, color: AppColors.primary),
             ),
             title: Text(
-              "${op['Nombre'] ?? op['nombre']} - ${op['area'] ?? op['Area']}",
+              "${op['nombreOperario']} - ${op['areaOperario']}",
               style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
             ),
             subtitle: Text(
-              "${op['Actividad'] ?? op['actividad']} - $fecha",
+              "${op['actividad']} - ${DateFormat('dd/MM/yyyy').format(DateTime.parse(op['fechaAsignacion']))}",
               style: const TextStyle(fontSize: 14),
             ),
             trailing: Text(

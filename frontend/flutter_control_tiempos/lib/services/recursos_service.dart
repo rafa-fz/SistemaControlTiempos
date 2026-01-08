@@ -4,10 +4,9 @@ import '../core/constants/api_constants.dart';
 import '../models/recurso.dart';
 
 class RecursosService {
-  
   // Obtener lista de máquinas por orden
   Future<List<Recurso>> getRecursos(int docEntry) async {
-    final url = Uri.parse('${ApiConstants.baseUrl}/Recursos/por-orden/$docEntry');
+    final url = Uri.parse('${ApiConstants.baseUrl}/Recursos/orden/$docEntry');
 
     try {
       final response = await http.get(
@@ -34,9 +33,7 @@ class RecursosService {
       final response = await http.post(
         url,
         headers: {'Content-Type': 'application/json'},
-        body: jsonEncode({
-          'codigo': codigoRecurso, 
-        }),
+        body: jsonEncode({'codigo': codigoRecurso}),
       );
 
       if (response.statusCode == 200) {

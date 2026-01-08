@@ -4,10 +4,11 @@ import '../core/constants/api_constants.dart';
 import '../models/evento_calendario.dart';
 
 class AsignacionesService {
-  
   Future<List<dynamic>> getOperariosDisponibles() async {
     // Asegúrate que ApiConstants.baseUrl termine en /api/v1
-    final url = Uri.parse('${ApiConstants.baseUrl}/Asignaciones/operarios-disponibles');
+    final url = Uri.parse(
+      '${ApiConstants.baseUrl}/Asignaciones/operarios-disponibles',
+    );
     try {
       final response = await http.get(url);
       if (response.statusCode == 200) return jsonDecode(response.body);
@@ -20,14 +21,18 @@ class AsignacionesService {
   }
 
   Future<List<dynamic>> getAsignados(int docEntry) async {
-    final url = Uri.parse('${ApiConstants.baseUrl}/Asignaciones/por-orden/$docEntry');
+    final url = Uri.parse(
+      '${ApiConstants.baseUrl}/Asignaciones/orden/$docEntry',
+    );
     final response = await http.get(url);
     if (response.statusCode == 200) return jsonDecode(response.body);
     return [];
   }
 
   Future<Map<String, dynamic>?> getMiTarea(String cedula) async {
-    final url = Uri.parse('${ApiConstants.baseUrl}/Asignaciones/mi-tarea/$cedula');
+    final url = Uri.parse(
+      '${ApiConstants.baseUrl}/Asignaciones/mi-tarea/$cedula',
+    );
     try {
       final response = await http.get(url);
       if (response.statusCode == 200) {
@@ -39,14 +44,20 @@ class AsignacionesService {
     return null; // Si no hay tarea o falla
   }
 
-  Future<List<EventoCalendario>> getEventosPorMes(int mes, int anio, String areaSup) async {
+  Future<List<EventoCalendario>> getEventosPorMes(
+    int mes,
+    int anio,
+    String areaSup,
+  ) async {
     // Codificamos el área para que pase bien por la URL (espacios, tildes, etc.)
     final areaSupEncoded = Uri.encodeComponent(areaSup);
-    final url = Uri.parse('${ApiConstants.baseUrl}/Asignaciones/calendario?mes=$mes&anio=$anio&areaSup=$areaSupEncoded');
-    
+    final url = Uri.parse(
+      '${ApiConstants.baseUrl}/Asignaciones/calendario?mes=$mes&anio=$anio&areaSup=$areaSupEncoded',
+    );
+
     try {
       final response = await http.get(url);
-      
+
       if (response.statusCode == 200) {
         final List<dynamic> data = jsonDecode(response.body);
         return data.map((json) => EventoCalendario.fromJson(json)).toList();
@@ -61,10 +72,16 @@ class AsignacionesService {
   }
 
   // Guardar asignación con FECHA
-  Future<bool> asignarOperario(String cedulaOp, String cedulaSup, int docEntry, String actividad, String? fechaIso) async {
+  Future<bool> asignarOperario(
+    String cedulaOp,
+    String cedulaSup,
+    int docEntry,
+    String actividad,
+    String? fechaIso,
+  ) async {
     // Asegúrate que la URL base en api_constants termine en /api/v1
     final url = Uri.parse('${ApiConstants.baseUrl}/Asignaciones');
-    
+
     final Map<String, dynamic> body = {
       'cedulaOperario': cedulaOp,
       'cedulaSupervisor': cedulaSup,
@@ -74,7 +91,7 @@ class AsignacionesService {
 
     // Solo enviamos la fecha si se seleccionó
     if (fechaIso != null) {
-      body['fecha'] = fechaIso; 
+      body['fecha'] = fechaIso;
     }
 
     try {
@@ -83,11 +100,13 @@ class AsignacionesService {
         headers: {'Content-Type': 'application/json'},
         body: jsonEncode(body),
       );
-      
+
       if (response.statusCode != 200) {
-        print("Error del servidor: ${response.body}"); // Para ver el error en consola
+        print(
+          "Error del servidor: ${response.body}",
+        ); // Para ver el error en consola
       }
-      
+
       return response.statusCode == 200;
     } catch (e) {
       print("Error de conexión: $e");

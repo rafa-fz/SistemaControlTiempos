@@ -1,25 +1,34 @@
 class EventoCalendario {
-  final int id;
-  final String titulo; // Ej: "OP #500 - Troquelado"
-  final String descripcion; // Ej: "Caja 20x20 (Juan Perez)"
+  final int idAsignacion;
+  final String docnumOrden;
+  final String actividad;
+  final String descripcionProducto;
+  final String nombreOperario;
+  final String areaOperario;
   final DateTime fecha;
-  final String nombreSupervisor;
+  final String asignadoPor;
 
   EventoCalendario({
-    required this.id,
-    required this.titulo,
-    required this.descripcion,
+    required this.idAsignacion,
+    required this.docnumOrden,
+    required this.actividad,
+    required this.descripcionProducto,
+    required this.nombreOperario,
+    required this.areaOperario,
     required this.fecha,
-    required this.nombreSupervisor,
+    required this.asignadoPor,
   });
 
   factory EventoCalendario.fromJson(Map<String, dynamic> json) {
     return EventoCalendario(
-      id: json['id'] ?? 0,
-      titulo: json['titulo'] ?? 'Sin título',
-      descripcion: json['descripcion'] ?? '',
+      idAsignacion: json['idAsignacion'],
+      docnumOrden: json['docnumOrden'],
+      actividad: json['actividad'],
+      descripcionProducto: json['descripcionProducto'],
+      nombreOperario: json['nombreOperario'],
+      areaOperario: json['areaOperario'],
       fecha: DateTime.parse(json['fecha']),
-      nombreSupervisor: json['nombreSupervisor'] ?? '',
+      asignadoPor: json['asignadoPor'],
     );
   }
 }

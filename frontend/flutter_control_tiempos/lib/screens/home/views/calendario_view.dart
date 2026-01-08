@@ -210,14 +210,14 @@ class _CalendarioViewState extends State<CalendarioView> {
                       vertical: 8,
                     ),
                     title: Text(
-                      evento.titulo,
+                      "Doc #${evento.docnumOrden} - ${evento.actividad}",
                       style: GoogleFonts.inter(
                         fontWeight: FontWeight.bold,
                         fontSize: 15,
                       ),
                     ),
                     subtitle: Text(
-                      evento.descripcion,
+                      "${evento.descripcionProducto} (${evento.nombreOperario} - ${evento.areaOperario})",
                       style: GoogleFonts.inter(
                         fontSize: 13,
                         color: Colors.grey[700],
@@ -233,7 +233,7 @@ class _CalendarioViewState extends State<CalendarioView> {
                         borderRadius: BorderRadius.circular(4),
                       ),
                       child: Text(
-                        evento.nombreSupervisor,
+                        "Asignado por: ${evento.asignadoPor}",
                         style: GoogleFonts.inter(
                           fontSize: 11,
                           fontWeight: FontWeight.bold,
