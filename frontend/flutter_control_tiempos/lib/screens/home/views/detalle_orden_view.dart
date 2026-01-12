@@ -10,7 +10,7 @@ import '../../../services/asignaciones_service.dart';
 class DetalleOrdenView extends StatefulWidget {
   final OrdenProduccion orden;
   final String cedulaSupervisor;
-  final String areaSupervisor; // Recibimos el área del supervisor
+  final String areaSupervisor;
 
   const DetalleOrdenView({
     super.key,
@@ -37,9 +37,10 @@ class _DetalleOrdenViewState extends State<DetalleOrdenView>
 
   String? _selectedOperario;
   DateTime _selectedDate = DateTime.now();
+  // NUEVO: Variable para la hora
+  TimeOfDay _selectedTime = TimeOfDay.now();
   final Set<String> _selectedOperariosMultiple = {};
 
-  // --- 1. LISTA FIJA DEFINIDA POR TI ---
   final List<String> _areasFiltro = [
     'TODOS',
     'PRODUCCION VETERINARIA',
@@ -86,7 +87,6 @@ class _DetalleOrdenViewState extends State<DetalleOrdenView>
 
   Future<void> _cargarListasOperarios() async {
     try {
-      // Cargamos operarios, pero NO sobrescribimos la lista _areasFiltro
       var ops = await _asignacionesService.getOperariosDisponibles();
       if (mounted) setState(() => _operariosDisponibles = ops);
     } catch (e) {
@@ -123,10 +123,26 @@ class _DetalleOrdenViewState extends State<DetalleOrdenView>
       return;
     }
 
+    // Mostrar loading
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => const Center(child: CircularProgressIndicator()),
+    );
+
+    // LÓGICA DE COMBINACIÓN FECHA + HORA
+    final DateTime fechaCompleta = DateTime(
+      _selectedDate.year,
+      _selectedDate.month,
+      _selectedDate.day,
+      _selectedTime.hour,
+      _selectedTime.minute,
+    );
+
     bool allSuccess = true;
-    String fechaParaBackend = DateFormat(
-      "yyyy-MM-dd'T'HH:mm:ss.SSS",
-    ).format(_selectedDate);
+    // Formato ISO 8601 completo para C#
+    String fechaParaBackend = fechaCompleta.toIso8601String();
+
     for (var cedula in seleccionadas) {
       bool exito = await _asignacionesService.asignarOperario(
         cedula,
@@ -139,6 +155,8 @@ class _DetalleOrdenViewState extends State<DetalleOrdenView>
     }
 
     if (mounted) {
+      Navigator.pop(context); // Cerrar loading
+
       if (allSuccess) {
         _cargarEquipoAsignado();
         _actividadController.clear();
@@ -146,17 +164,23 @@ class _DetalleOrdenViewState extends State<DetalleOrdenView>
           _selectedOperario = null;
           _selectedOperariosMultiple.clear();
         });
-        Navigator.pop(context);
+        Navigator.pop(context); // Cerrar modal de asignación
+
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             content: Text("Asignado correctamente"),
             backgroundColor: AppColors.success,
           ),
         );
+
+        // Si estábamos en la tab de recursos, cambiar a la de personal para ver el cambio
+        if (_tabController.index == 0) {
+          _tabController.animateTo(1);
+        }
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: Text("Error al guardar. Verifique datos."),
+            content: Text("Error al guardar algunos registros."),
             backgroundColor: AppColors.error,
           ),
         );
@@ -164,14 +188,23 @@ class _DetalleOrdenViewState extends State<DetalleOrdenView>
     }
   }
 
-  // --- MODAL CORREGIDO ---
-  void _mostrarModalAsignacion() {
-    setState(() => _selectedDate = DateTime.now());
+  // --- MODAL MODIFICADO PARA ACEPTAR ACTIVIDAD POR DEFECTO ---
+  void _mostrarModalAsignacion({String? actividadPredefinida}) {
+    setState(() {
+      _selectedDate = DateTime.now();
+      _selectedTime = TimeOfDay.now(); // Resetear hora
+      _selectedOperariosMultiple.clear(); // Limpiar selecciones previas
+    });
+
+    // Si viene una actividad (nombre del recurso), la ponemos en el controlador
+    if (actividadPredefinida != null) {
+      _actividadController.text = actividadPredefinida;
+    } else {
+      _actividadController.clear();
+    }
 
     final TextEditingController searchController = TextEditingController();
 
-    // --- 2. LÓGICA DE SELECCIÓN POR DEFECTO ---
-    // Buscamos si el área del supervisor coincide con alguna de la lista (ignorando mayúsculas/minúsculas)
     String filtroAreaActual = 'TODOS';
     try {
       filtroAreaActual = _areasFiltro.firstWhere(
@@ -186,7 +219,6 @@ class _DetalleOrdenViewState extends State<DetalleOrdenView>
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (context, setModalState) {
-          // Lógica de filtrado
           List<dynamic> filteredOperarios() {
             return _operariosDisponibles.where((op) {
               final q = searchController.text.trim().toLowerCase();
@@ -198,14 +230,10 @@ class _DetalleOrdenViewState extends State<DetalleOrdenView>
                   .toLowerCase();
               final areaOp = (op['Area'] ?? op['area'] ?? '').toString();
 
-              // Filtro Texto
               final matchTexto =
                   q.isEmpty || nombre.contains(q) || cedula.contains(q);
-
-              // Filtro Área (Comparación laxa)
               bool matchArea = true;
               if (filtroAreaActual != 'TODOS') {
-                // Comparamos ignorando mayúsculas/minúsculas y espacios
                 matchArea =
                     areaOp.toUpperCase().contains(
                       filtroAreaActual.toUpperCase(),
@@ -214,7 +242,6 @@ class _DetalleOrdenViewState extends State<DetalleOrdenView>
                       areaOp.toUpperCase(),
                     );
               }
-
               return matchTexto && matchArea;
             }).toList();
           }
@@ -226,7 +253,9 @@ class _DetalleOrdenViewState extends State<DetalleOrdenView>
               borderRadius: BorderRadius.circular(16),
             ),
             title: Text(
-              "Asignar Actividad",
+              actividadPredefinida != null
+                  ? "Asignar a Recurso"
+                  : "Asignar Actividad",
               style: GoogleFonts.inter(
                 fontWeight: FontWeight.bold,
                 color: AppColors.farbioBlue,
@@ -238,53 +267,122 @@ class _DetalleOrdenViewState extends State<DetalleOrdenView>
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // FECHA
-                  Text(
-                    "Fecha de Ejecución:",
+                  // --- FECHA Y HORA (NUEVO DISEÑO) ---
+                  const Text(
+                    "Fecha y Hora de Inicio:",
                     style: TextStyle(
                       fontSize: 12,
                       color: AppColors.textSecondary,
                     ),
                   ),
                   const SizedBox(height: 5),
-                  InkWell(
-                    onTap: () async {
-                      final d = await showDatePicker(
-                        context: context,
-                        initialDate: _selectedDate,
-                        firstDate: DateTime.now().subtract(
-                          const Duration(days: 1),
+                  Row(
+                    children: [
+                      // 1. Selector de FECHA
+                      Expanded(
+                        child: InkWell(
+                          onTap: () async {
+                            final d = await showDatePicker(
+                              context: context,
+                              locale: const Locale('es', 'ES'),
+                              initialDate: _selectedDate,
+                              firstDate: DateTime.now().subtract(
+                                const Duration(days: 30),
+                              ),
+                              lastDate: DateTime(2050),
+                            );
+                            if (d != null)
+                              setModalState(() => _selectedDate = d);
+                          },
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                              vertical: 12,
+                              horizontal: 8,
+                            ),
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              border: Border.all(color: Colors.grey.shade300),
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Text(
+                                  DateFormat(
+                                    'dd/MM/yyyy',
+                                  ).format(_selectedDate),
+                                  style: const TextStyle(fontSize: 13),
+                                ),
+                                const Icon(
+                                  Icons.calendar_today,
+                                  size: 16,
+                                  color: AppColors.farbioBlue,
+                                ),
+                              ],
+                            ),
+                          ),
                         ),
-                        lastDate: DateTime(2050),
-                      );
-                      if (d != null) setModalState(() => _selectedDate = d);
-                    },
-                    child: Container(
-                      padding: const EdgeInsets.all(12),
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        border: Border.all(color: Colors.grey.shade300),
-                        borderRadius: BorderRadius.circular(10),
                       ),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text(
-                            DateFormat('dd / MMM / yyyy').format(_selectedDate),
+                      const SizedBox(width: 10),
+                      // 2. Selector de HORA (NUEVO)
+                      Expanded(
+                        child: InkWell(
+                          onTap: () async {
+                            final t = await showTimePicker(
+                              context: context,
+                              initialTime: _selectedTime,
+                              initialEntryMode: TimePickerEntryMode.input,
+                              builder: (context, child) {
+                                return Localizations.override(
+                                  context: context,
+                                  locale: const Locale('es', 'ES'),
+                                  child: MediaQuery(
+                                    data: MediaQuery.of(
+                                      context,
+                                    ).copyWith(alwaysUse24HourFormat: true),
+                                    child: child!,
+                                  ),
+                                );
+                              },
+                            );
+                            if (t != null)
+                              setModalState(() => _selectedTime = t);
+                          },
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                              vertical: 12,
+                              horizontal: 8,
+                            ),
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              border: Border.all(color: Colors.grey.shade300),
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Text(
+                                  _selectedTime.format(
+                                    context,
+                                  ), // Muestra hora local
+                                  style: const TextStyle(fontSize: 13),
+                                ),
+                                const Icon(
+                                  Icons.access_time,
+                                  size: 16,
+                                  color: AppColors.farbioBlue,
+                                ),
+                              ],
+                            ),
                           ),
-                          const Icon(
-                            Icons.calendar_today,
-                            size: 18,
-                            color: AppColors.farbioBlue,
-                          ),
-                        ],
+                        ),
                       ),
-                    ),
+                    ],
                   ),
                   const SizedBox(height: 15),
 
-                  // --- FILTROS ---
-                  Text(
+                  // FILTROS
+                  const Text(
                     "Filtrar Operarios:",
                     style: TextStyle(
                       fontSize: 12,
@@ -294,7 +392,6 @@ class _DetalleOrdenViewState extends State<DetalleOrdenView>
                   const SizedBox(height: 5),
                   Row(
                     children: [
-                      // BUSCADOR
                       Expanded(
                         flex: 3,
                         child: TextField(
@@ -306,10 +403,6 @@ class _DetalleOrdenViewState extends State<DetalleOrdenView>
                               color: Colors.grey,
                             ),
                             hintText: "Buscar...",
-                            hintStyle: const TextStyle(
-                              fontSize: 13,
-                              color: Colors.grey,
-                            ),
                             isDense: true,
                             filled: true,
                             fillColor: Colors.white,
@@ -317,16 +410,10 @@ class _DetalleOrdenViewState extends State<DetalleOrdenView>
                               vertical: 12,
                               horizontal: 10,
                             ),
-                            enabledBorder: OutlineInputBorder(
+                            border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(10),
                               borderSide: BorderSide(
                                 color: Colors.grey.shade300,
-                              ),
-                            ),
-                            focusedBorder: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(10),
-                              borderSide: const BorderSide(
-                                color: AppColors.farbioBlue,
                               ),
                             ),
                           ),
@@ -334,21 +421,14 @@ class _DetalleOrdenViewState extends State<DetalleOrdenView>
                         ),
                       ),
                       const SizedBox(width: 8),
-
-                      // --- 3. DROPDOWN STYLING ---
                       Expanded(
-                        flex:
-                            4, // Le di un poco más de espacio para que quepa el texto largo
+                        flex: 4,
                         child: Container(
                           padding: const EdgeInsets.symmetric(horizontal: 10),
                           decoration: BoxDecoration(
-                            color: Colors.white, // FONDO BLANCO
-                            border: Border.all(
-                              color: Colors.grey.shade300,
-                            ), // BORDE DELGADO
-                            borderRadius: BorderRadius.circular(
-                              10,
-                            ), // REDONDEADO
+                            color: Colors.white,
+                            border: Border.all(color: Colors.grey.shade300),
+                            borderRadius: BorderRadius.circular(10),
                           ),
                           child: DropdownButtonHideUnderline(
                             child: DropdownButton<String>(
@@ -375,9 +455,8 @@ class _DetalleOrdenViewState extends State<DetalleOrdenView>
                                 );
                               }).toList(),
                               onChanged: (val) {
-                                if (val != null) {
+                                if (val != null)
                                   setModalState(() => filtroAreaActual = val);
-                                }
                               },
                             ),
                           ),
@@ -387,28 +466,23 @@ class _DetalleOrdenViewState extends State<DetalleOrdenView>
                   ),
                   const SizedBox(height: 10),
 
-                  // LISTA DE RESULTADOS
+                  // LISTA
                   ConstrainedBox(
                     constraints: const BoxConstraints(maxHeight: 200),
                     child: Builder(
                       builder: (context) {
                         final list = filteredOperarios();
                         if (list.isEmpty) {
-                          return Center(
+                          return const Center(
                             child: Padding(
-                              padding: const EdgeInsets.all(20.0),
+                              padding: EdgeInsets.all(20.0),
                               child: Text(
-                                "No hay operarios en:\n$filtroAreaActual",
-                                textAlign: TextAlign.center,
-                                style: const TextStyle(
-                                  color: Colors.grey,
-                                  fontSize: 12,
-                                ),
+                                "No se encontraron operarios",
+                                style: TextStyle(color: Colors.grey),
                               ),
                             ),
                           );
                         }
-
                         return Scrollbar(
                           thumbVisibility: true,
                           child: ListView.separated(
@@ -427,7 +501,6 @@ class _DetalleOrdenViewState extends State<DetalleOrdenView>
                                   .toString();
                               final area = (op['Area'] ?? op['area'] ?? '')
                                   .toString();
-
                               final isSelected = _selectedOperariosMultiple
                                   .contains(ced);
 
@@ -526,8 +599,10 @@ class _DetalleOrdenViewState extends State<DetalleOrdenView>
 
                   // INPUT ACTIVIDAD
                   Text(
-                    "Actvidad:",
-                    style: TextStyle(
+                    actividadPredefinida != null
+                        ? "Recurso / Máquina:"
+                        : "Actividad:",
+                    style: const TextStyle(
                       fontSize: 12,
                       color: AppColors.textSecondary,
                     ),
@@ -536,7 +611,6 @@ class _DetalleOrdenViewState extends State<DetalleOrdenView>
                   TextField(
                     controller: _actividadController,
                     decoration: InputDecoration(
-                      // labelText: "Actividad",
                       hintText: "Ej: Pesaje, Limpieza",
                       contentPadding: const EdgeInsets.symmetric(
                         vertical: 12,
@@ -545,6 +619,10 @@ class _DetalleOrdenViewState extends State<DetalleOrdenView>
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(10),
                       ),
+                      filled: actividadPredefinida != null,
+                      fillColor: actividadPredefinida != null
+                          ? Colors.grey.shade100
+                          : Colors.white,
                     ),
                   ),
                 ],
@@ -581,17 +659,6 @@ class _DetalleOrdenViewState extends State<DetalleOrdenView>
       searchController.dispose();
     });
   }
-
-  // ... (Resto de métodos iguales: _toggleTiempo, build principal, etc.)
-
-  // Future<void> _toggleTiempo(String codigoRecurso) async {
-  //   try {
-  //     await _recursosService.registrarTiempo(codigoRecurso);
-  //     _cargarDatos();
-  //   } catch (e) {
-  //     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Error: $e')));
-  //   }
-  // }
 
   @override
   Widget build(BuildContext context) {
@@ -658,9 +725,9 @@ class _DetalleOrdenViewState extends State<DetalleOrdenView>
       ),
       floatingActionButton: _tabController.index == 1
           ? FloatingActionButton.extended(
-              onPressed: _mostrarModalAsignacion,
+              onPressed: () => _mostrarModalAsignacion(),
               label: const Text(
-                "Asignar Actvidad",
+                "Asignar Actividad",
                 style: TextStyle(color: Colors.white),
               ),
               icon: const Icon(Icons.add, color: Colors.white),
@@ -697,10 +764,16 @@ class _DetalleOrdenViewState extends State<DetalleOrdenView>
       itemBuilder: (context, index) {
         final recurso = _recursosOrden[index];
         return Card(
+          margin: const EdgeInsets.only(bottom: 12),
           child: ListTile(
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 16,
+              vertical: 8,
+            ),
             leading: Icon(
               Icons.settings,
               color: recurso.estaActivo ? AppColors.success : Colors.grey,
+              size: 32,
             ),
             title: Text(
               "${recurso.codigo}: ${recurso.nombre}",
@@ -708,18 +781,29 @@ class _DetalleOrdenViewState extends State<DetalleOrdenView>
             ),
             subtitle: Text(
               recurso.unidad,
-              style: const TextStyle(fontSize: 14),
+              style: const TextStyle(fontSize: 12, color: Colors.grey),
             ),
-
-            // trailing: ElevatedButton(
-            //   onPressed: () => _toggleTiempo(recurso.codigo.toString()),
-            //   style: ElevatedButton.styleFrom(
-            //     backgroundColor: recurso.estaActivo
-            //         ? Colors.white
-            //         : AppColors.farbioBlue,
-            //   ),
-            // child: Text("ASIGNAR", style: TextStyle(color: recurso.estaActivo ? AppColors.farbioBlue : Colors.white)),
-            // ),
+            trailing: ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.farbioBlue,
+                foregroundColor: Colors.white,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 8,
+                ),
+                minimumSize: const Size(80, 36),
+              ),
+              onPressed: () {
+                _mostrarModalAsignacion(actividadPredefinida: recurso.nombre);
+              },
+              child: const Text(
+                "ASIGNAR",
+                style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
+              ),
+            ),
           ),
         );
       },
@@ -735,23 +819,37 @@ class _DetalleOrdenViewState extends State<DetalleOrdenView>
       itemBuilder: (context, index) {
         final op = _equipoAsignado[index];
         return Card(
+          margin: const EdgeInsets.only(bottom: 12),
           child: ListTile(
             leading: CircleAvatar(
               backgroundColor: AppColors.farbioBlue.withOpacity(0.2),
-              child: const Icon(Icons.person, color: AppColors.primary),
+              child: const Icon(
+                Icons.person,
+                color: AppColors.primary,
+                size: 32,
+              ),
             ),
-            title: Text(
-              "${op['nombreOperario']} - ${op['areaOperario']}",
-              style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
+            title: Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: Text(
+                "${op['nombreOperario']} - ${op['areaOperario']}",
+                style: const TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
             ),
             subtitle: Text(
-              "${op['actividad']} - ${DateFormat('dd/MM/yyyy').format(DateTime.parse(op['fechaAsignacion']))}",
-              style: const TextStyle(fontSize: 14),
-            ),
-            trailing: Text(
-              "Asignado",
+              "${op['actividad']}  ─  ${DateFormat('EEEE, d MMMM yyyy HH:mm', 'es_ES').format(DateTime.parse(op['fechaAsignacion']))}",
               style: const TextStyle(
                 fontSize: 14,
+                color: Color.fromARGB(255, 114, 114, 114),
+              ),
+            ),
+            trailing: const Text(
+              "Asignado",
+              style: TextStyle(
+                fontSize: 12,
                 fontWeight: FontWeight.bold,
                 color: AppColors.success,
               ),

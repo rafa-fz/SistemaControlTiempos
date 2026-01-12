@@ -37,6 +37,9 @@ dependencies:
   # DateTime
   intl: ^0.20.2
 
+  flutter_localizations:
+    sdk: flutter
+
   # Charts for dashboard
   fl_chart: ^1.1.1
 
