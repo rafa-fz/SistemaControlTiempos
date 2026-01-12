@@ -6,7 +6,8 @@ import '../core/constants/app_colors.dart';
 class TimerDisplay extends StatefulWidget {
   final bool isRunning;
   final VoidCallback onToggle;
-  final int initialSeconds; // Segundos con los que empieza (sincronización con backend)
+  final int
+  initialSeconds; // Segundos con los que empieza (sincronización con backend)
 
   const TimerDisplay({
     super.key,
@@ -21,7 +22,7 @@ class TimerDisplay extends StatefulWidget {
 
 class _TimerDisplayState extends State<TimerDisplay> {
   late Timer _timer;
-  late int _secondsElapsed; 
+  late int _secondsElapsed;
 
   @override
   void initState() {
@@ -44,7 +45,7 @@ class _TimerDisplayState extends State<TimerDisplay> {
     super.didUpdateWidget(oldWidget);
     // Si el widget padre nos manda un nuevo estado (ej: se detuvo desde otra pantalla), actualizamos
     if (oldWidget.isRunning != widget.isRunning) {
-       // Aquí podrías sincronizar si fuera necesario
+      // Aquí podrías sincronizar si fuera necesario
     }
   }
 
@@ -91,49 +92,62 @@ class _TimerDisplayState extends State<TimerDisplay> {
             ),
           ),
           const SizedBox(height: 16),
-          
+
           // El Reloj Digital
           Text(
             _formatTime(_secondsElapsed),
             // CORRECCIÓN: Se usa 'jetBrainsMono' con B mayúscula
-            style: GoogleFonts.jetBrainsMono( 
+            style: GoogleFonts.jetBrainsMono(
               fontSize: 56,
               fontWeight: FontWeight.bold,
               color: AppColors.textPrimary,
             ),
           ),
           const SizedBox(height: 24),
-          
-          // Botón de Acción (Play/Stop)
-          SizedBox(
-            width: double.infinity,
-            height: 56,
-            child: ElevatedButton.icon(
-              onPressed: widget.onToggle,
-              style: ElevatedButton.styleFrom(
-                // LÓGICA DE COLORES FARBIOPHARMA
-                // Si corre -> Botón Blanco con texto Rojo (Alerta/Parar)
-                // Si parado -> Botón Azul con texto Blanco (Acción Principal)
-                backgroundColor: widget.isRunning ? Colors.white : AppColors.farbioBlue,
-                
-                foregroundColor: widget.isRunning ? AppColors.farbioRed : Colors.white,
-                
-                elevation: 0,
-                // Borde rojo cuando está corriendo para destacar la acción de "Parar"
-                side: widget.isRunning ? const BorderSide(color: AppColors.farbioRed, width: 2) : null,
-                
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-              ),
-              icon: Icon(
-                widget.isRunning ? Icons.stop_circle_outlined : Icons.play_circle_outline, 
-                size: 28
-              ),
-              label: Text(
-                widget.isRunning ? "DETENER PRODUCCIÓN" : "INICIAR TURNO",
-                style: GoogleFonts.inter(fontSize: 16, fontWeight: FontWeight.w600),
-              ),
-            ),
-          ),
+
+          // // Botón de Acción (Play/Stop)
+          // SizedBox(
+          //   width: double.infinity,
+          //   height: 56,
+          //   child: ElevatedButton.icon(
+          //     onPressed: widget.onToggle,
+          //     style: ElevatedButton.styleFrom(
+          //       // LÓGICA DE COLORES FARBIOPHARMA
+          //       // Si corre -> Botón Blanco con texto Rojo (Alerta/Parar)
+          //       // Si parado -> Botón Azul con texto Blanco (Acción Principal)
+          //       backgroundColor: widget.isRunning
+          //           ? Colors.white
+          //           : AppColors.farbioBlue,
+
+          //       foregroundColor: widget.isRunning
+          //           ? AppColors.farbioRed
+          //           : Colors.white,
+
+          //       elevation: 0,
+          //       // Borde rojo cuando está corriendo para destacar la acción de "Parar"
+          //       side: widget.isRunning
+          //           ? const BorderSide(color: AppColors.farbioRed, width: 2)
+          //           : null,
+
+          //       shape: RoundedRectangleBorder(
+          //         borderRadius: BorderRadius.circular(12),
+          //       ),
+          //     ),
+          //     icon: Icon(
+          //       widget.isRunning
+          //           ? Icons.stop_circle_outlined
+          //           : Icons.play_circle_outline,
+          //       size: 28,
+          //     ),
+          //     label: Text(
+          //       widget.isRunning ? "TERMINAR" : "INICIAR",
+          //       style: GoogleFonts.inter(
+          //         fontSize: 16,
+          //         fontWeight: FontWeight.w600,
+          //       ),
+          //     ),
+          //   ),
+          // ),
         ],
       ),
     );

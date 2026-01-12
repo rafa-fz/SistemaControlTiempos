@@ -29,9 +29,9 @@ class AsignacionesService {
     return [];
   }
 
-  Future<Map<String, dynamic>?> getMiTarea(String cedula) async {
+  Future<Map<String, dynamic>?> obtenerMiAsignacion(String cedula) async {
     final url = Uri.parse(
-      '${ApiConstants.baseUrl}/Asignaciones/mi-tarea/$cedula',
+      '${ApiConstants.baseUrl}/Asignaciones/mi-asignacion/$cedula',
     );
     try {
       final response = await http.get(url);
@@ -71,7 +71,7 @@ class AsignacionesService {
     }
   }
 
-  // Guardar asignación con FECHA
+  // Guardar asignación con FECHA y HORA combinadas
   Future<bool> asignarOperario(
     String cedulaOp,
     String cedulaSup,
@@ -85,13 +85,17 @@ class AsignacionesService {
     final Map<String, dynamic> body = {
       'cedulaOperario': cedulaOp,
       'cedulaSupervisor': cedulaSup,
-      'docEntry': docEntry,
+      'docentryOrden':
+          docEntry, // Corregido: coincide con propiedad C# 'DocentryOrden'
       'actividad': actividad,
+      'estadoAsignacion':
+          'ACTIVO', // Agregado: Requerido por el DTO C# (non-nullable)
     };
 
     // Solo enviamos la fecha si se seleccionó
     if (fechaIso != null) {
-      body['fecha'] = fechaIso;
+      body['fechaInicio'] =
+          fechaIso; // Corregido: coincide con propiedad C# 'FechaInicio'
     }
 
     try {
@@ -101,13 +105,13 @@ class AsignacionesService {
         body: jsonEncode(body),
       );
 
-      if (response.statusCode != 200) {
+      if (response.statusCode != 200 && response.statusCode != 201) {
         print(
-          "Error del servidor: ${response.body}",
+          "Error del servidor (${response.statusCode}): ${response.body}",
         ); // Para ver el error en consola
       }
 
-      return response.statusCode == 200;
+      return response.statusCode == 200 || response.statusCode == 201;
     } catch (e) {
       print("Error de conexión: $e");
       return false;
