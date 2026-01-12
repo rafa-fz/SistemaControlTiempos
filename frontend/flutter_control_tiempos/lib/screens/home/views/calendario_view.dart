@@ -210,7 +210,7 @@ class _CalendarioViewState extends State<CalendarioView> {
                       vertical: 8,
                     ),
                     title: Text(
-                      "Doc #${evento.docnumOrden} - ${evento.actividad}",
+                      "Orden #${evento.docnumOrden} - ${evento.actividad}",
                       style: GoogleFonts.inter(
                         fontWeight: FontWeight.bold,
                         fontSize: 15,
